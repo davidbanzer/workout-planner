@@ -91,7 +91,7 @@ export function ExerciseList({ filters, onFiltersChange }: Props) {
       ) : (
         <div className="flex flex-col items-start gap-3 py-12">
           <p className="text-lg font-semibold">Ningún ejercicio coincide con esos filtros.</p>
-          <p className="text-muted-foreground">Probá con otra palabra o quitá algún filtro.</p>
+          <p className="text-muted-foreground">Prueba con otra palabra o quita algún filtro.</p>
           <Button variant="outline" className="min-h-11" onClick={() => onFiltersChange({})}>
             <X aria-hidden /> Quitar filtros
           </Button>
