@@ -1,6 +1,6 @@
 import { lazy, Suspense } from 'react'
 import { createRootRoute, Link, Outlet } from '@tanstack/react-router'
-import { CalendarDays, Home, User, type LucideIcon } from 'lucide-react'
+import { CalendarDays, Dumbbell, Home, User, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Toaster } from '@/components/ui/sonner'
 
@@ -12,9 +12,10 @@ const RouterDevtools = import.meta.env.DEV
     )
   : () => null
 
-const tabs: { to: '/' | '/plan' | '/profile'; label: string; icon: LucideIcon }[] = [
+const tabs: { to: '/' | '/plan' | '/exercises' | '/profile'; label: string; icon: LucideIcon }[] = [
   { to: '/', label: 'Inicio', icon: Home },
   { to: '/plan', label: 'Semana', icon: CalendarDays },
+  { to: '/exercises', label: 'Ejercicios', icon: Dumbbell },
   { to: '/profile', label: 'Perfil', icon: User },
 ]
 
@@ -33,7 +34,7 @@ function RootLayout() {
         aria-label="Navegación principal"
         className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)]"
       >
-        <ul className="mx-auto grid max-w-lg grid-cols-3">
+        <ul className="mx-auto grid max-w-lg grid-cols-4">
           {tabs.map(({ to, label, icon: Icon }) => (
             <li key={to}>
               <Link

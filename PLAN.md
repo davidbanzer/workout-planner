@@ -65,7 +65,7 @@ src/
 │       ├── domain/
 │       │   ├── findAlternatives.ts
 │       │   └── findAlternatives.test.ts
-│       ├── data/exercises.json
+│       ├── data/catalog.ts     # tipado: el compilador valida cada ejercicio
 │       └── components/        # ExerciseAnimation, SwapSheet (Drawer de shadcn)
 ├── components/ui/             # generados por shadcn (no se editan a mano salvo theming)
 ├── lib/                       # utils (cn), fechas
@@ -193,7 +193,7 @@ Es la parte más cara: no es código, es **contenido**. En dos pasos:
 | Fase | Entrega | Hecho cuando |
 |---|---|---|
 | 0. Setup | Vite + TS strict + Tailwind + shadcn + Router + Vitest + ESLint + deploy de un "hola" en Cloudflare | URL pública funcionando en el celular |
-| 1. Catálogo | `exercises.json` con ~50 ejercicios (máquina, mancuerna, barra, peso corporal) y tipos | Cubre todos los patrones con ≥ 3 opciones cada uno |
+| 1. Catálogo | `catalog.ts` con ~65 ejercicios (máquina, mancuerna, barra, peso corporal) y tipos | Cubre todos los patrones con ≥ 3 opciones cada uno |
 | 2. Perfil + generador | Wizard de perfil, `generateWeek`, vistas Semana y Día | Tests del generador para 2–6 días y los 4 objetivos |
 | 3. Reemplazo | `findAlternatives` + Drawer de cambio | Tests: siempre hay ≥ 1 alternativa por ejercicio |
 | 4. Guardar y repetir | Store persistido, marcar sesión hecha, vista del mes | Recargar la página no pierde nada |

@@ -1,14 +1,14 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
-@import '@fontsource-variable/inter';
+@import '@fontsource-variable/archivo/wdth.css';
 
 /* Tema: claro en :root, oscuro bajo .dark. <html class="dark"> en index.html lo deja oscuro por defecto. */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
   --font-heading: var(--font-sans);
-  --font-sans: 'Inter Variable', sans-serif;
+  --font-sans: 'Archivo Variable', sans-serif;
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -90,6 +90,14 @@
   --border: #253041;
   --input: #253041;
   --ring: #b8f33a;
+}
+
+/* Títulos condensados y pesados, como la cartelería de un gimnasio */
+@utility font-display {
+  font-stretch: 70%;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 0.95;
 }
 
 @layer base {

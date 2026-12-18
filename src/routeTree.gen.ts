@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ExercisesRouteImport } from './routes/exercises'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ExerciseIdRouteImport } from './routes/exercise.$id'
 import { Route as PlanIndexRouteImport } from './routes/plan.index'
@@ -18,6 +19,11 @@ import { Route as PlanDayRouteImport } from './routes/plan.$day'
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ExercisesRoute = ExercisesRouteImport.update({
+  id: '/exercises',
+  path: '/exercises',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ProfileRoute = ProfileRouteImport.update({
@@ -43,6 +49,7 @@ const PlanDayRoute = PlanDayRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/exercises': typeof ExercisesRoute
   '/profile': typeof ProfileRoute
   '/exercise/$id': typeof ExerciseIdRoute
   '/plan/$day': typeof PlanDayRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/exercises': typeof ExercisesRoute
   '/profile': typeof ProfileRoute
   '/exercise/$id': typeof ExerciseIdRoute
   '/plan/$day': typeof PlanDayRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/exercises': typeof ExercisesRoute
   '/profile': typeof ProfileRoute
   '/exercise/$id': typeof ExerciseIdRoute
   '/plan/$day': typeof PlanDayRoute
@@ -65,14 +74,23 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/profile' | '/exercise/$id' | '/plan/$day' | '/plan/'
+  fullPaths:
+    '/' | '/exercises' | '/profile' | '/exercise/$id' | '/plan/$day' | '/plan/'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/profile' | '/exercise/$id' | '/plan/$day' | '/plan'
-  id: '__root__' | '/' | '/profile' | '/exercise/$id' | '/plan/$day' | '/plan/'
+  to: '/' | '/exercises' | '/profile' | '/exercise/$id' | '/plan/$day' | '/plan'
+  id:
+    | '__root__'
+    | '/'
+    | '/exercises'
+    | '/profile'
+    | '/exercise/$id'
+    | '/plan/$day'
+    | '/plan/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ExercisesRoute: typeof ExercisesRoute
   ProfileRoute: typeof ProfileRoute
   ExerciseIdRoute: typeof ExerciseIdRoute
   PlanDayRoute: typeof PlanDayRoute
@@ -86,6 +104,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/exercises': {
+      id: '/exercises'
+      path: '/exercises'
+      fullPath: '/exercises'
+      preLoaderRoute: typeof ExercisesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/profile': {
@@ -121,6 +146,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ExercisesRoute: ExercisesRoute,
   ProfileRoute: ProfileRoute,
   ExerciseIdRoute: ExerciseIdRoute,
   PlanDayRoute: PlanDayRoute,
