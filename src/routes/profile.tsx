@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { createFileRoute } from '@tanstack/react-router'
 import { toast } from 'sonner'
+import { ThemePicker } from '@/components/ThemePicker'
 import { Button } from '@/components/ui/button'
 import { ProfileSummary, ProfileWizard } from '@/features/profile'
 import { describeDays, usePlanStore } from '@/features/routine'
@@ -39,6 +40,15 @@ function Page() {
         >
           Responder todo de nuevo
         </Button>
+
+        <section aria-labelledby="look" className="mt-10">
+          <h2 id="look" className="text-2xl font-display">
+            Apariencia
+          </h2>
+          <div className="mt-3">
+            <ThemePicker />
+          </div>
+        </section>
       </div>
     )
   }

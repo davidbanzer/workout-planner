@@ -47,23 +47,23 @@
   --card-foreground: #0f172a;
   --popover: #ffffff;
   --popover-foreground: #0f172a;
-  --primary: #65a30d;
+  --primary: #4d7c0f;
   --primary-foreground: #ffffff;
   --secondary: #eef1f5;
   --secondary-foreground: #0f172a;
   --muted: #eef1f5;
-  --muted-foreground: #64748b;
+  --muted-foreground: #526072;
   /* accent = fondo de hover/foco de shadcn; el coral de intensidad es highlight */
   --accent: #eef1f5;
   --accent-foreground: #0f172a;
-  --highlight: #ea580c;
+  --highlight: #c2410c;
   --highlight-foreground: #ffffff;
   --success: #16a34a;
   --warning: #d97706;
   --destructive: #dc2626;
   --border: #e2e8f0;
   --input: #e2e8f0;
-  --ring: #65a30d;
+  --ring: #4d7c0f;
   --radius: 0.75rem;
 }
 

@@ -198,7 +198,7 @@ Decisión: **ilustraciones propias en SVG**, sin fotos ni dataset externo (sin l
 | 3. Reemplazo | `findAlternatives` + Drawer de cambio | Tests: siempre hay ≥ 1 alternativa por ejercicio |
 | 4. Guardar y repetir | Store persistido, marcar sesión hecha, vista del mes | Recargar la página no pierde nada |
 | 5. Animaciones | `ExerciseAnimation`: figura SVG animada entre dos poses | Todos los ejercicios del catálogo tienen animación (test) |
-| 6. PWA y pulido | Offline, instalable, modo claro/oscuro, a11y | Abre sin red; Lighthouse PWA/a11y en verde |
+| 6. PWA y pulido | Offline, instalable (`vite-plugin-pwa`, aviso de versión nueva), tema oscuro/claro/sistema, contraste AA en ambos temas | Abre sin red; Lighthouse PWA 100 (v11) y a11y 100 |
 
 ## 11. Decisiones pendientes
 

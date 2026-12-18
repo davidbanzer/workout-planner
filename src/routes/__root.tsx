@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { createRootRoute, Link, Outlet } from '@tanstack/react-router'
 import { CalendarDays, Dumbbell, Home, User, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { UpdatePrompt } from '@/app/UpdatePrompt'
 import { Toaster } from '@/components/ui/sonner'
 
 const RouterDevtools = import.meta.env.DEV
@@ -52,6 +53,7 @@ function RootLayout() {
         </ul>
       </nav>
       <Toaster position="top-center" />
+      <UpdatePrompt />
       <Suspense>
         <RouterDevtools position="top-right" />
       </Suspense>
