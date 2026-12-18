@@ -90,3 +90,53 @@ describe('swapExercise', () => {
     expect(usePlanStore.getState().progress?.swaps).toBeUndefined()
   })
 })
+
+describe('historial', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    usePlanStore.setState({ profile: undefined, plan: undefined, progress: undefined, history: [] })
+    usePlanStore.getState().createPlan(profile)
+  })
+
+  it('terminar registra la sesión con las series hechas y limpia el progreso', () => {
+    const s = usePlanStore.getState()
+    s.toggleSet(0, 0, 1)
+    s.finishSession(0)
+    const { history, progress, plan } = usePlanStore.getState()
+    expect(progress).toBeUndefined()
+    expect(history).toHaveLength(1)
+    expect(history[0]).toMatchObject({ planId: plan!.id, day: 0, setsDone: 2 })
+  })
+
+  it('terminar dos veces el mismo día y fecha no duplica', () => {
+    const s = usePlanStore.getState()
+    s.finishSession(0)
+    s.finishSession(0)
+    expect(usePlanStore.getState().history).toHaveLength(1)
+  })
+
+  it('otra variante conserva el plan del mes', () => {
+    const before = usePlanStore.getState().plan!
+    usePlanStore.getState().regenerate()
+    expect(usePlanStore.getState().plan!.id).toBe(before.id)
+  })
+
+  it('lee el historial guardado y descarta registros inválidos', async () => {
+    const plan = usePlanStore.getState().plan!
+    const good = {
+      id: 'a',
+      planId: plan.id,
+      day: 0,
+      title: 'x',
+      date: '2026-12-01',
+      setsDone: 1,
+      totalSets: 1,
+    }
+    localStorage.setItem(
+      'workout-planner',
+      JSON.stringify({ state: { profile, plan, history: [good, { day: 'x' }, null] }, version: 1 }),
+    )
+    await usePlanStore.persist.rehydrate()
+    expect(usePlanStore.getState().history).toEqual([good])
+  })
+})

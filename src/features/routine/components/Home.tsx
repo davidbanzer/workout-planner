@@ -4,6 +4,7 @@ import { ArrowRight, Clock, ListChecks } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { getExercise, MuscleMap, type Muscle } from '@/features/exercises'
 import { summarizeDay } from '../domain/daySummary'
+import { nextDay, toISODate } from '../domain/month'
 import { usePlanStore } from '../usePlanStore'
 
 const HERO_MUSCLES: Muscle[] = [
@@ -24,15 +25,18 @@ const HERO_MUSCLES: Muscle[] = [
 export function Home() {
   const plan = usePlanStore((s) => s.plan)
   const progress = usePlanStore((s) => s.progress)
-  const [today] = useState(() =>
-    new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric', month: 'long' }).format(
-      new Date(),
-    ),
-  )
+  const history = usePlanStore((s) => s.history)
+  const [now] = useState(() => new Date())
+  const today = new Intl.DateTimeFormat('es', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+  }).format(now)
   if (!plan) return <Welcome />
 
-  // shortcut: la próxima sesión es la que está en curso o el día 1; con historial (Fase 4) será la siguiente sin hacer
-  const dayIndex = progress?.planId === plan.id ? progress.day : 0
+  // La sesión en curso manda; si no hay, el primer día que falta en la semana del mes
+  const next = nextDay(plan, history, toISODate(now))
+  const dayIndex = progress?.planId === plan.id ? progress.day : next.day
   const day = plan.days[dayIndex]!
   const s = summarizeDay(day, getExercise)
   const doneSets =
@@ -44,7 +48,9 @@ export function Home() {
     <div className="pt-6 pb-6">
       <p className="text-muted-foreground first-letter:uppercase">{today}</p>
       <h1 className="mt-2 text-6xl font-display">
-        <span className="block text-muted-foreground">{doneSets ? 'Sigues con' : 'Hoy toca'}</span>
+        <span className="block text-muted-foreground">
+          {doneSets ? 'Sigues con' : next.weekComplete ? 'Semana hecha, extra:' : 'Hoy toca'}
+        </span>
         {day.title}
       </h1>
 

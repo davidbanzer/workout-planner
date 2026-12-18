@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Link } from '@tanstack/react-router'
+import { Link, useNavigate } from '@tanstack/react-router'
 import {
   ArrowLeftRight,
   Check,
@@ -11,6 +11,7 @@ import {
   Trophy,
 } from 'lucide-react'
 import { toast } from 'sonner'
+import { Button } from '@/components/ui/button'
 import { getExercise, MuscleMap, muscleLabel, type Exercise } from '@/features/exercises'
 import { cn } from '@/lib/utils'
 import { summarizeDay } from '../domain/daySummary'
@@ -29,6 +30,8 @@ export function DayView({ plan, dayIndex }: Props) {
   const progress = usePlanStore((s) => s.progress)
   const toggleSet = usePlanStore((s) => s.toggleSet)
   const swapExercise = usePlanStore((s) => s.swapExercise)
+  const finishSession = usePlanStore((s) => s.finishSession)
+  const navigate = useNavigate()
   const [rest, setRest] = useState<Rest | null>(null)
   const [swapping, setSwapping] = useState<{ item: number; exercise: Exercise } | null>(null)
   const onRestChange = useCallback((r: Rest | null) => setRest(r), [])
@@ -43,6 +46,15 @@ export function DayView({ plan, dayIndex }: Props) {
   }
   const summary = summarizeDay(day, getExercise)
   const doneFor = (i: number) => session?.done[i] ?? 0
+
+  function onFinish() {
+    finishSession(dayIndex)
+    setRest(null)
+    toast.success(`${day.title} guardado en tu mes`, {
+      description: complete ? 'Sesión completa.' : `${doneSets} de ${totalSets} series.`,
+    })
+    void navigate({ to: '/plan' })
+  }
 
   function onSwap(exerciseId: string, permanent: boolean) {
     if (!swapping) return
@@ -156,6 +168,18 @@ export function DayView({ plan, dayIndex }: Props) {
             </p>
           </div>
         </div>
+      )}
+
+      {doneSets > 0 && (
+        <Button
+          size="lg"
+          variant={complete ? 'default' : 'secondary'}
+          className="mt-4 h-14 w-full rounded-2xl text-base font-semibold"
+          onClick={onFinish}
+        >
+          <Check aria-hidden />
+          {complete ? 'Terminar entrenamiento' : `Terminar con ${doneSets} de ${totalSets} series`}
+        </Button>
       )}
 
       {rest && <RestTimer rest={rest} onChange={onRestChange} />}

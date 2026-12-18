@@ -27,4 +27,19 @@ export interface GeneratedWeek {
 export interface WeekPlan extends GeneratedWeek {
   id: string
   createdAt: string
+  /** YYYY-MM-DD en que arrancó el ciclo de 4 semanas; si falta, el día de createdAt */
+  startedOn?: string
+}
+
+/** Una sesión terminada */
+export interface SessionLog {
+  id: string
+  planId: string
+  /** Índice del día en el plan */
+  day: number
+  title: string
+  /** YYYY-MM-DD local */
+  date: string
+  setsDone: number
+  totalSets: number
 }
