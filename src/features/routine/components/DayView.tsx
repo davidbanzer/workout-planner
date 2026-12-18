@@ -12,7 +12,13 @@ import {
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import { getExercise, MuscleMap, muscleLabel, type Exercise } from '@/features/exercises'
+import {
+  ExerciseAnimation,
+  getExercise,
+  MuscleMap,
+  muscleLabel,
+  type Exercise,
+} from '@/features/exercises'
 import { cn } from '@/lib/utils'
 import { summarizeDay } from '../domain/daySummary'
 import type { PlannedExercise, WeekPlan } from '../domain/types'
@@ -221,15 +227,18 @@ function ExerciseItem({
       )}
     >
       <div className="flex gap-3">
-        <span
-          className={cn(
-            'grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold tabular-nums',
-            finished ? 'bg-primary text-primary-foreground' : 'bg-secondary',
-          )}
-          aria-hidden
-        >
-          {finished ? <Check className="size-4" /> : index + 1}
-        </span>
+        <div className="relative w-16 shrink-0 self-start">
+          <ExerciseAnimation exercise={ex} className="w-full rounded-2xl bg-background p-1" />
+          <span
+            className={cn(
+              'absolute -top-1.5 -left-1.5 grid size-6 place-items-center rounded-full text-xs font-semibold tabular-nums ring-2 ring-card',
+              finished ? 'bg-primary text-primary-foreground' : 'bg-secondary',
+            )}
+            aria-hidden
+          >
+            {finished ? <Check className="size-3.5" /> : index + 1}
+          </span>
+        </div>
         <div className="min-w-0 flex-1">
           <Link
             to="/exercise/$id"

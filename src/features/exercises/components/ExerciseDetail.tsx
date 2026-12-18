@@ -5,6 +5,7 @@ import { catalog } from '../data/catalog'
 import { findAlternatives } from '../domain/findAlternatives'
 import type { Exercise, Muscle } from '../domain/types'
 import { equipmentLabel, levelLabel, muscleLabel, patternLabel } from '../labels'
+import { ExerciseAnimation } from './ExerciseAnimation'
 import { ExerciseRow } from './ExerciseRow'
 import { LevelMeter } from './LevelMeter'
 import { MuscleMap } from './MuscleMap'
@@ -22,8 +23,10 @@ export function ExerciseDetail({ exercise: e }: { exercise: Exercise }) {
 
       <h1 className="mt-2 text-[2.75rem] font-display text-balance">{e.name}</h1>
 
+      <ExerciseAnimation exercise={e} className="mt-6 w-full rounded-3xl bg-card px-4 pt-2 pb-1" />
+
       <figure className="mt-6">
-        <div className="grid grid-cols-2 gap-6 px-6">
+        <div className="grid grid-cols-2 gap-6 px-12">
           {(['front', 'back'] as const).map((view) => (
             <MuscleMap
               key={view}

@@ -174,12 +174,11 @@ Mobile first: diseño base para 360–430 px, `bottom nav` con 3 tabs (Hoy / Sem
 
 ## 8. Animaciones e ilustraciones
 
-Es la parte más cara: no es código, es **contenido**. En dos pasos:
+Decisión: **ilustraciones propias en SVG**, sin fotos ni dataset externo (sin licencias ni descargas, funcionan offline y siguen la paleta de la app).
 
-1. **MVP**: usar un dataset con 2 imágenes por ejercicio (posición inicial y final) y alternarlas con un crossfade en CSS/Motion. Candidato: `free-exercise-db` (GitHub, ~800 ejercicios con imágenes). **Verificar la licencia de las imágenes antes de publicar.**
-2. **Después**: ilustraciones SVG propias con estilo uniforme (figura + máquina/mancuerna) animando 2–3 poses con Motion, o Lottie si las hace un diseñador.
-
-`ExerciseAnimation` recibe el `Exercise` y decide qué renderizar, así se cambia la fuente sin tocar el resto. Respetar `prefers-reduced-motion`.
+- `domain/skeleton.ts`: figura de perfil o de frente armada con cinemática directa e inversa. Manos y pies apoyados quedan fijos mientras el resto se mueve.
+- `data/motions.ts`: ~45 posturas (dos poses cada una, equipo y mobiliario) y la postura de cada ejercicio del catálogo. Test: todo ejercicio tiene animación y ninguna pose sale del cuadro ni atraviesa el piso.
+- `ExerciseAnimation`: anima solo lo que está en pantalla; resalta en verde los segmentos que trabajan; con `prefers-reduced-motion` muestra las dos poses quietas.
 
 ## 9. Deploy en Cloudflare
 
@@ -198,11 +197,10 @@ Es la parte más cara: no es código, es **contenido**. En dos pasos:
 | 2. Perfil + generador | Wizard de perfil, `generateWeek`, vistas Semana y Día | Tests del generador para 2–6 días y los 4 objetivos |
 | 3. Reemplazo | `findAlternatives` + Drawer de cambio | Tests: siempre hay ≥ 1 alternativa por ejercicio |
 | 4. Guardar y repetir | Store persistido, marcar sesión hecha, vista del mes | Recargar la página no pierde nada |
-| 5. Animaciones | `ExerciseAnimation` con imágenes 2 frames | Todos los ejercicios del catálogo tienen media |
+| 5. Animaciones | `ExerciseAnimation`: figura SVG animada entre dos poses | Todos los ejercicios del catálogo tienen animación (test) |
 | 6. PWA y pulido | Offline, instalable, modo claro/oscuro, a11y | Abre sin red; Lighthouse PWA/a11y en verde |
 
 ## 11. Decisiones pendientes
 
-- ¿Fuente de imágenes/animaciones del MVP? (dataset libre vs. ilustraciones propias desde el inicio)
 - ¿Biome o ESLint + Prettier?
 - ¿Nombre de la app?
