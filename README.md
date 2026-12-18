@@ -1,42 +1,81 @@
 # Workout Planner
 
-Generador de rutinas de gimnasio, mobile first. SPA con React + Vite, pensada para Cloudflare Pages. El plan completo está en [PLAN.md](./PLAN.md).
+Tu rutina de gimnasio semanal, armada para ti en seis preguntas. Si la máquina está ocupada, te muestra otra que trabaja lo mismo.
 
-## Requisitos
+**[Abrir la app → workout-planner420.pages.dev](https://workout-planner420.pages.dev)**
 
-- Node 26 (`nvm use` lee `.nvmrc`, versión 26.15.1) y npm.
+<p>
+  <img src="docs/screenshots/inicio.png" alt="Inicio: hoy toca Empuje, con los músculos que trabaja" width="200" />
+  <img src="docs/screenshots/semana.png" alt="Tu semana: grilla del mes y los cinco días del plan" width="200" />
+  <img src="docs/screenshots/dia.png" alt="Día de pierna: ejercicios con animación, series y descanso" width="200" />
+  <img src="docs/screenshots/ejercicio.png" alt="Ficha del hip thrust con barra: animación y mapa muscular" width="200" />
+</p>
 
-## Scripts
+## Qué hace
 
-| Comando                           | Qué hace                                   |
-| --------------------------------- | ------------------------------------------ |
-| `npm run dev`                     | Servidor de desarrollo                     |
-| `npm run build`                   | `tsc -b && vite build` (salida en `dist/`) |
-| `npm run preview`                 | Sirve el build local                       |
-| `npm test` / `npm run test:run`   | Vitest (watch / una vez)                   |
-| `npm run lint`                    | oxlint                                     |
-| `npm run format` / `format:check` | Prettier                                   |
-| `npm run typecheck`               | Chequeo de tipos                           |
+- **Arma tu semana** a partir de sexo, altura, peso, experiencia, objetivo, días por semana (2 a 6) y la zona que quieres priorizar. Cada ejercicio trae series, repeticiones y descanso según tu objetivo, más calentamiento y cardio.
+- **La repite durante el mes:** un ciclo de 4 semanas con una grilla que marca los días hechos y te dice cuál te toca hoy.
+- **Te acompaña en el gimnasio:** marcas cada serie, corre el temporizador de descanso y al terminar queda en tu historial.
+- **Máquina ocupada:** con un toque ves alternativas que trabajan los mismos músculos con el mismo patrón de movimiento. Puedes cambiarla solo por hoy o dejarla en tu rutina.
+- **Catálogo de 68 ejercicios** con buscador y filtros. Cada uno tiene una animación propia en SVG que resalta las partes que trabajan, y un mapa de los músculos principales y secundarios.
+- **Funciona sin conexión** y se puede instalar como app (PWA). Te avisa cuando hay una versión nueva, sin recargar a mitad de un entrenamiento.
+- **Tema oscuro, claro o el del sistema**, con contraste AA en los dos.
+- **Sin cuentas:** tus datos quedan solo en tu dispositivo.
 
-Nota: `src/routeTree.gen.ts` lo genera el plugin de TanStack Router (en `dev`/`vite build`) y se commitea.
+## Stack
 
-## Estructura
+React 19 · TypeScript · Vite · Tailwind CSS 4 · shadcn/ui · TanStack Router · Zustand · Zod · Vitest · vite-plugin-pwa · Cloudflare Pages
+
+## Correrlo en local
+
+Necesitas Node 26 (está fijado en `.nvmrc`).
+
+```bash
+nvm use
+npm install
+npm run dev
+```
+
+| Comando                           | Qué hace                                           |
+| --------------------------------- | -------------------------------------------------- |
+| `npm run dev`                     | Servidor de desarrollo                             |
+| `npm run build`                   | Chequeo de tipos y build de producción en `dist/`  |
+| `npm run preview`                 | Sirve el build (ahí funciona el modo sin conexión) |
+| `npm test` / `npm run test:run`   | Tests con Vitest (en modo watch / una vez)         |
+| `npm run lint`                    | oxlint                                             |
+| `npm run format` / `format:check` | Prettier                                           |
+| `npm run typecheck`               | Chequeo de tipos                                   |
+| `npm run generate-pwa-assets`     | Regenera los íconos desde `public/icon.svg`        |
+
+`src/routeTree.gen.ts` lo genera el plugin de TanStack Router al correr `dev` o `build`, y se commitea.
+
+## Cómo está organizado
+
+El código se agrupa por funcionalidad. La lógica de cada una vive en `domain/`: TypeScript puro, sin React, y es lo que cubren los tests.
 
 ```
 src/
-├── main.tsx            # entrada mínima
-├── app/                # router y providers
-├── routes/             # rutas de TanStack Router (file-based, finas)
-├── features/           # profile, routine, exercises (dominio puro en domain/)
-├── components/ui/      # shadcn/ui (generado)
-├── lib/                # utilidades (cn)
-├── styles/globals.css  # tokens de color y tema (oscuro por defecto)
-└── test/setup.ts
+├── app/                 # router y aviso de versión nueva
+├── routes/              # rutas (file-based), solo arman la página
+├── features/
+│   ├── profile/         # las seis preguntas y su validación
+│   ├── routine/         # generador de la semana, ciclo del mes, store e historial
+│   └── exercises/       # catálogo, alternativas, mapa muscular y animaciones
+├── components/          # selector de tema; ui/ es shadcn/ui
+├── lib/                 # tema y utilidades
+└── styles/globals.css   # tokens de color de los dos temas
 ```
 
-## Cloudflare Pages
+Cada feature expone su API pública en `index.ts`. Las decisiones de diseño, el modelo de datos y el plan por fases están en [PLAN.md](./PLAN.md).
+
+## Deploy en Cloudflare Pages
 
 - Build command: `npm run build`
 - Build output directory: `dist`
-- Variable de entorno: `NODE_VERSION=26.15.1` (o dejar que lea `.nvmrc`)
-- No hace falta `_redirects`: sin `404.html`, Pages sirve `index.html` para rutas desconocidas.
+- Variable de entorno: `NODE_VERSION=26.15.1`
+
+No hace falta `_redirects`: como no hay `404.html`, Pages sirve `index.html` en cualquier ruta.
+
+## Licencia
+
+[MIT](./LICENSE)
