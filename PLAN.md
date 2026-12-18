@@ -75,7 +75,7 @@ src/
 
 Reglas:
 - `routes/` no tiene lógica: lee params y renderiza componentes de `features/`.
-- Una feature no importa internos de otra; solo lo que exporta su `index.ts`.
+- Una feature no importa internos de otra; solo lo que exporta su `index.ts`. Excepción: el código de dominio (`domain/`, esquemas, stores) puede importar el `domain/` o `data/` de otra feature, para seguir siendo TS puro sin arrastrar React.
 - `domain/` no importa React ni stores.
 - Tipos derivados de zod (`z.infer`) para no duplicarlos.
 

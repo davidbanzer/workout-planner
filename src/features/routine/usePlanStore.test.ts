@@ -55,3 +55,38 @@ describe('usePlanStore', () => {
     expect(usePlanStore.getState().profile).toBeUndefined()
   })
 })
+
+describe('swapExercise', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    usePlanStore.setState({ profile: undefined, plan: undefined, progress: undefined })
+    usePlanStore.getState().createPlan(profile)
+  })
+  const original = () => usePlanStore.getState().plan!.days[0]!.items[1]!.exerciseId
+
+  it('solo hoy: no toca la rutina guardada y conserva las series hechas', () => {
+    const before = original()
+    const s = usePlanStore.getState()
+    s.toggleSet(0, 0, 0)
+    s.swapExercise(0, 1, 'otro', false)
+    const { progress } = usePlanStore.getState()
+    expect(original()).toBe(before)
+    expect(progress?.swaps).toEqual({ 1: 'otro' })
+    expect(progress?.done[0]).toBe(1)
+  })
+
+  it('permanente: cambia la rutina y quita el cambio temporal de ese ejercicio', () => {
+    const s = usePlanStore.getState()
+    s.swapExercise(0, 1, 'temporal', false)
+    s.swapExercise(0, 1, 'fijo', true)
+    expect(original()).toBe('fijo')
+    expect(usePlanStore.getState().progress?.swaps).toEqual({})
+  })
+
+  it('los cambios de hoy se descartan al pasar a otro día', () => {
+    const s = usePlanStore.getState()
+    s.swapExercise(0, 1, 'otro', false)
+    s.toggleSet(1, 0, 0)
+    expect(usePlanStore.getState().progress?.swaps).toBeUndefined()
+  })
+})

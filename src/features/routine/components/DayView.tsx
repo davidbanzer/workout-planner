@@ -1,12 +1,23 @@
 import { useCallback, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { Check, ChevronLeft, Clock, Flame, HeartPulse, ListChecks, Trophy } from 'lucide-react'
-import { getExercise, MuscleMap, muscleLabel } from '@/features/exercises'
+import {
+  ArrowLeftRight,
+  Check,
+  ChevronLeft,
+  Clock,
+  Flame,
+  HeartPulse,
+  ListChecks,
+  Trophy,
+} from 'lucide-react'
+import { toast } from 'sonner'
+import { getExercise, MuscleMap, muscleLabel, type Exercise } from '@/features/exercises'
 import { cn } from '@/lib/utils'
 import { summarizeDay } from '../domain/daySummary'
 import type { PlannedExercise, WeekPlan } from '../domain/types'
 import { usePlanStore } from '../usePlanStore'
 import { RestTimer, type Rest } from './RestTimer'
+import { SwapDrawer } from './SwapDrawer'
 
 interface Props {
   plan: WeekPlan
@@ -15,15 +26,37 @@ interface Props {
 }
 
 export function DayView({ plan, dayIndex }: Props) {
-  const day = plan.days[dayIndex]!
-  const summary = summarizeDay(day, getExercise)
   const progress = usePlanStore((s) => s.progress)
   const toggleSet = usePlanStore((s) => s.toggleSet)
+  const swapExercise = usePlanStore((s) => s.swapExercise)
   const [rest, setRest] = useState<Rest | null>(null)
+  const [swapping, setSwapping] = useState<{ item: number; exercise: Exercise } | null>(null)
   const onRestChange = useCallback((r: Rest | null) => setRest(r), [])
 
-  const doneFor = (i: number) =>
-    progress?.planId === plan.id && progress.day === dayIndex ? (progress.done[i] ?? 0) : 0
+  const session = progress?.planId === plan.id && progress.day === dayIndex ? progress : undefined
+  const swaps = session?.swaps ?? {}
+  // El día tal como se entrena hoy: con los cambios por máquina ocupada aplicados
+  const base = plan.days[dayIndex]!
+  const day = {
+    ...base,
+    items: base.items.map((it, i) => ({ ...it, exerciseId: swaps[i] ?? it.exerciseId })),
+  }
+  const summary = summarizeDay(day, getExercise)
+  const doneFor = (i: number) => session?.done[i] ?? 0
+
+  function onSwap(exerciseId: string, permanent: boolean) {
+    if (!swapping) return
+    const before = usePlanStore.getState()
+    swapExercise(dayIndex, swapping.item, exerciseId, permanent)
+    setSwapping(null)
+    toast(`Cambiado por ${getExercise(exerciseId)?.name}`, {
+      description: permanent ? 'Guardado en tu rutina.' : 'Solo para hoy.',
+      action: {
+        label: 'Deshacer',
+        onClick: () => usePlanStore.setState({ plan: before.plan, progress: before.progress }),
+      },
+    })
+  }
   const totalSets = day.items.reduce((n, it) => n + it.sets, 0)
   const doneSets = day.items.reduce((n, it, i) => n + Math.min(doneFor(i), it.sets), 0)
   const complete = doneSets === totalSets
@@ -97,7 +130,9 @@ export function DayView({ plan, dayIndex }: Props) {
             item={item}
             index={i}
             done={doneFor(i)}
+            swapped={i in swaps}
             onSet={(s) => onSet(i, s)}
+            onSwap={(exercise) => setSwapping({ item: i, exercise })}
           />
         ))}
       </ol>
@@ -124,6 +159,14 @@ export function DayView({ plan, dayIndex }: Props) {
       )}
 
       {rest && <RestTimer rest={rest} onChange={onRestChange} />}
+
+      <SwapDrawer
+        exercise={swapping?.exercise ?? null}
+        level={plan.profile.level}
+        exclude={day.items.map((it) => it.exerciseId)}
+        onClose={() => setSwapping(null)}
+        onPick={onSwap}
+      />
     </article>
   )
 }
@@ -132,12 +175,16 @@ function ExerciseItem({
   item,
   index,
   done,
+  swapped,
   onSet,
+  onSwap,
 }: {
   item: PlannedExercise
   index: number
   done: number
+  swapped: boolean
   onSet: (set: number) => void
+  onSwap: (exercise: Exercise) => void
 }) {
   const ex = getExercise(item.exerciseId)
   if (!ex) return null
@@ -170,6 +217,11 @@ function ExerciseItem({
           <p className="truncate text-sm text-muted-foreground">
             {ex.primaryMuscles.map((m) => muscleLabel[m]).join(', ')}
           </p>
+          {swapped && (
+            <p className="mt-1 inline-flex rounded-full bg-highlight/15 px-2 py-0.5 text-xs font-medium text-highlight">
+              Cambiado solo hoy
+            </p>
+          )}
         </div>
         <div className="text-right">
           <p className="text-3xl font-display whitespace-nowrap tabular-nums">
@@ -178,27 +230,44 @@ function ExerciseItem({
           <p className="text-xs text-muted-foreground">Descanso {item.restSec} s</p>
         </div>
       </div>
-      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={`Series de ${ex.name}`}>
-        {Array.from({ length: item.sets }, (_, s) => {
-          const isDone = s < done
-          return (
-            <button
-              key={s}
-              type="button"
-              aria-pressed={isDone}
-              aria-label={`Serie ${s + 1}`}
-              onClick={() => onSet(s)}
-              className={cn(
-                'grid size-11 place-items-center rounded-full border-2 font-semibold tabular-nums transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-90',
-                isDone
-                  ? 'border-primary bg-primary text-primary-foreground'
-                  : 'border-border text-muted-foreground',
-              )}
-            >
-              {isDone ? <Check className="size-5" strokeWidth={3} /> : s + 1}
-            </button>
-          )
-        })}
+      <div className="mt-4 flex items-center gap-2">
+        <div
+          className="flex flex-1 flex-wrap gap-2"
+          role="group"
+          aria-label={`Series de ${ex.name}`}
+        >
+          {Array.from({ length: item.sets }, (_, s) => {
+            const isDone = s < done
+            return (
+              <button
+                key={s}
+                type="button"
+                aria-pressed={isDone}
+                aria-label={`Serie ${s + 1}`}
+                onClick={() => onSet(s)}
+                className={cn(
+                  'grid size-11 place-items-center rounded-full border-2 font-semibold tabular-nums transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-90',
+                  isDone
+                    ? 'border-primary bg-primary text-primary-foreground'
+                    : 'border-border text-muted-foreground',
+                )}
+              >
+                {isDone ? <Check className="size-5" strokeWidth={3} /> : s + 1}
+              </button>
+            )
+          })}
+        </div>
+        {!finished && (
+          <button
+            type="button"
+            onClick={() => onSwap(ex)}
+            className="flex size-11 shrink-0 items-center justify-center rounded-full text-highlight outline-none hover:bg-highlight/10 focus-visible:ring-2 focus-visible:ring-ring"
+            aria-label={`Máquina ocupada: cambiar ${ex.name}`}
+            title="Máquina ocupada"
+          >
+            <ArrowLeftRight className="size-5" aria-hidden />
+          </button>
+        )}
       </div>
     </li>
   )

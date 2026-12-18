@@ -1,9 +1,7 @@
 import { useRef, useState } from 'react'
 import { Check, ChevronLeft, Minus, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { LEVELS, type Level, type Muscle } from '@/features/exercises/domain/types'
-import { LevelMeter } from '@/features/exercises/components/LevelMeter'
-import { MuscleMap } from '@/features/exercises/components/MuscleMap'
+import { LEVELS, LevelMeter, MuscleMap, type Level, type Muscle } from '@/features/exercises'
 import { cn } from '@/lib/utils'
 import {
   DAYS,

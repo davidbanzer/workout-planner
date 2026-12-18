@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { LEVELS } from '@/features/exercises'
+import { LEVELS } from '@/features/exercises/domain/types'
 
 export const SEXES = ['male', 'female'] as const
 export const GOALS = ['hypertrophy', 'strength', 'fat_loss', 'endurance'] as const

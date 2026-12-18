@@ -1,12 +1,16 @@
 import { Link } from '@tanstack/react-router'
 import { ChevronLeft } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { catalog } from '../data/catalog'
+import { findAlternatives } from '../domain/findAlternatives'
 import type { Exercise, Muscle } from '../domain/types'
 import { equipmentLabel, levelLabel, muscleLabel, patternLabel } from '../labels'
+import { ExerciseRow } from './ExerciseRow'
 import { LevelMeter } from './LevelMeter'
 import { MuscleMap } from './MuscleMap'
 
 export function ExerciseDetail({ exercise: e }: { exercise: Exercise }) {
+  const alternatives = findAlternatives(e, catalog).slice(0, 4)
   return (
     <article className="pb-6">
       <Link
@@ -74,6 +78,17 @@ export function ExerciseDetail({ exercise: e }: { exercise: Exercise }) {
             className="bg-secondary text-secondary-foreground"
           />
         )}
+      </section>
+      <section className="mt-8" aria-labelledby="alternatives">
+        <h2 id="alternatives" className="text-3xl font-display">
+          Si la máquina está ocupada
+        </h2>
+        <p className="mt-1 text-muted-foreground">Trabajan lo mismo con otro equipo o variante.</p>
+        <ul className="mt-2">
+          {alternatives.map((a) => (
+            <ExerciseRow key={a.exercise.id} exercise={a.exercise} />
+          ))}
+        </ul>
       </section>
     </article>
   )

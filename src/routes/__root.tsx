@@ -63,7 +63,9 @@ function NotFound() {
   return (
     <div className="flex flex-col items-center gap-4 py-16 text-center">
       <h1 className="text-2xl font-bold">Página no encontrada</h1>
-      <p className="text-muted-foreground">Esta página no existe. Vuelve al inicio para seguir entrenando.</p>
+      <p className="text-muted-foreground">
+        Esta página no existe. Vuelve al inicio para seguir entrenando.
+      </p>
       <Button asChild className="min-h-11">
         <Link to="/">Volver al inicio</Link>
       </Button>

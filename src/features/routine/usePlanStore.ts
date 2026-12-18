@@ -11,6 +11,8 @@ export interface SessionProgress {
   day: number
   /** índice del ejercicio en el día → series completadas */
   done: Record<number, number>
+  /** Cambios solo para esta sesión (máquina ocupada): índice → id del ejercicio que lo reemplaza */
+  swaps?: Record<number, string>
 }
 
 interface PlanState {
@@ -19,6 +21,8 @@ interface PlanState {
   progress?: SessionProgress
   /** Marca la serie `set` (0-based); tocar una ya hecha la desmarca junto con las siguientes */
   toggleSet: (day: number, item: number, set: number) => void
+  /** Reemplaza un ejercicio del día: solo en la sesión de hoy o en la rutina guardada */
+  swapExercise: (day: number, item: number, exerciseId: string, permanent: boolean) => void
   /** Guarda el perfil y arma una semana nueva para él */
   createPlan: (profile: Profile) => void
   /** Misma estructura, otros ejercicios */
@@ -71,7 +75,29 @@ export const usePlanStore = create<PlanState>()(
         const done = same ? { ...progress.done } : {}
         const count = done[item] ?? 0
         done[item] = setIdx < count ? setIdx : setIdx + 1
-        set({ progress: { planId: plan.id, day, done } })
+        set({ progress: { planId: plan.id, day, done, swaps: same ? progress.swaps : undefined } })
+      },
+      swapExercise: (day, item, exerciseId, permanent) => {
+        const { plan, progress } = get()
+        if (!plan?.days[day]?.items[item]) return
+        const same = progress?.planId === plan.id && progress.day === day
+        const swaps = { ...(same ? progress.swaps : undefined) }
+        delete swaps[item]
+        if (!permanent) swaps[item] = exerciseId
+        const days = permanent
+          ? plan.days.map((d, i) =>
+              i !== day
+                ? d
+                : {
+                    ...d,
+                    items: d.items.map((it, j) => (j === item ? { ...it, exerciseId } : it)),
+                  },
+            )
+          : plan.days
+        set({
+          plan: { ...plan, days },
+          progress: { planId: plan.id, day, done: same ? progress.done : {}, swaps },
+        })
       },
     }),
     {
