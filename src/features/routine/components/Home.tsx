@@ -54,9 +54,17 @@ export function Home() {
         {day.title}
       </h1>
 
-      <div className="mt-6 grid grid-cols-2 gap-6 px-8">
+      {/* Alto atado a la pantalla: en teléfonos bajos el botón de empezar tiene que verse sin scroll */}
+      <div className="mt-6 grid h-[clamp(8rem,calc(100dvh-27rem),18rem)] grid-cols-2 gap-6 px-8">
         {(['front', 'back'] as const).map((v) => (
-          <MuscleMap key={v} view={v} primary={s.primary} secondary={s.secondary} glow />
+          <MuscleMap
+            key={v}
+            view={v}
+            primary={s.primary}
+            secondary={s.secondary}
+            glow
+            className="size-full"
+          />
         ))}
       </div>
 
