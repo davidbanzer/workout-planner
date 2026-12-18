@@ -1,18 +1,13 @@
-import { createFileRoute } from '@tanstack/react-router'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { createFileRoute, Navigate } from '@tanstack/react-router'
+import { DayView, NoPlan, usePlanStore } from '@/features/routine'
 
 export const Route = createFileRoute('/plan/$day')({ component: Page })
 
 function Page() {
-  const { day } = Route.useParams()
-  return (
-    <Card>
-      <CardHeader>
-        <CardTitle>Rutina del día: {day}</CardTitle>
-      </CardHeader>
-      <CardContent className="text-muted-foreground">
-        Acá vas a ver los ejercicios de este día.
-      </CardContent>
-    </Card>
-  )
+  const plan = usePlanStore((s) => s.plan)
+  const day = Number(Route.useParams().day)
+  if (!plan) return <NoPlan />
+  // URL con un día que no existe en este plan (p. ej. pasó de 5 a 3 días): volver a la semana
+  if (!Number.isInteger(day) || day < 1 || day > plan.days.length) return <Navigate to="/plan" />
+  return <DayView key={`${plan.id}-${day}`} plan={plan} dayIndex={day - 1} />
 }

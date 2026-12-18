@@ -51,7 +51,7 @@ function RootLayout() {
           ))}
         </ul>
       </nav>
-      <Toaster />
+      <Toaster position="top-center" />
       <Suspense>
         <RouterDevtools position="top-right" />
       </Suspense>

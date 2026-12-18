@@ -10,6 +10,7 @@ Generador de rutinas de gimnasio, mobile first, sin backend en el MVP, desplegad
 4. **Reemplazar ejercicio** ("máquina ocupada"): botón por ejercicio que ofrece alternativas equivalentes.
 5. **Guardar semana y repetirla en el mes**: la semana queda guardada en el dispositivo y se repite 4 semanas; cada sesión se marca como hecha por fecha.
 6. **Animación del ejercicio** con máquina / mancuernas.
+7. **Modo entrenamiento**: marcar cada serie hecha, temporizador de descanso automático (con vibración al terminar) y calentamiento sugerido.
 
 Fuera del MVP (para después): cuentas y sincronización entre dispositivos, historial de cargas (kg), progresión automática, cardio detallado, i18n.
 

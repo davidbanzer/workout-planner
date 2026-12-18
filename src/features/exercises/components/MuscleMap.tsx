@@ -67,11 +67,20 @@ interface MuscleMapProps {
   view: View
   /** Halo sobre los músculos principales; para tamaños grandes */
   glow?: boolean
+  /** Enciende los músculos principales de a uno al montar (respeta movimiento reducido) */
+  animate?: boolean
   /** El trazo separa las placas: debe ser el color del fondo donde se dibuja (stroke-card, stroke-background) */
   className?: string
 }
 
-export function MuscleMap({ primary, secondary = [], view, glow, className }: MuscleMapProps) {
+export function MuscleMap({
+  primary,
+  secondary = [],
+  view,
+  glow,
+  animate,
+  className,
+}: MuscleMapProps) {
   const fillFor = (muscles: readonly Muscle[]) =>
     muscles.some((m) => primary.includes(m))
       ? 'fill-primary'
@@ -84,12 +93,14 @@ export function MuscleMap({ primary, secondary = [], view, glow, className }: Mu
       {NEUTRAL.map((d) => (
         <path key={d} d={d} className="fill-border/60" />
       ))}
-      {REGIONS[view].map(({ muscles, d }) => (
+      {REGIONS[view].map(({ muscles, d }, i) => (
         <path
           key={d}
           d={d}
+          style={animate ? ({ '--i': i } as React.CSSProperties) : undefined}
           className={cn(
             fillFor(muscles),
+            animate && muscles.some((m) => primary.includes(m)) && 'animate-light-up',
             glow &&
               muscles.some((m) => primary.includes(m)) &&
               '[filter:drop-shadow(0_0_5px_color-mix(in_oklab,var(--primary)_45%,transparent))]',

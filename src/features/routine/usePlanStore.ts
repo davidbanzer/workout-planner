@@ -1,0 +1,84 @@
+import { create } from 'zustand'
+import { persist } from 'zustand/middleware'
+import { catalog } from '@/features/exercises/data/catalog'
+import { profileSchema, type Profile } from '@/features/profile/profile.schema'
+import { generateWeek } from './domain/generateWeek'
+import type { WeekPlan } from './domain/types'
+
+/** Series hechas en el día que se está entrenando */
+export interface SessionProgress {
+  planId: string
+  day: number
+  /** índice del ejercicio en el día → series completadas */
+  done: Record<number, number>
+}
+
+interface PlanState {
+  profile?: Profile
+  plan?: WeekPlan
+  progress?: SessionProgress
+  /** Marca la serie `set` (0-based); tocar una ya hecha la desmarca junto con las siguientes */
+  toggleSet: (day: number, item: number, set: number) => void
+  /** Guarda el perfil y arma una semana nueva para él */
+  createPlan: (profile: Profile) => void
+  /** Misma estructura, otros ejercicios */
+  regenerate: () => void
+}
+
+const newSeed = () => crypto.getRandomValues(new Uint32Array(1))[0] ?? 1
+
+const build = (profile: Profile): WeekPlan => ({
+  ...generateWeek(profile, catalog, newSeed()),
+  id: crypto.randomUUID(),
+  createdAt: new Date().toISOString(),
+})
+
+type Persisted = Pick<PlanState, 'profile' | 'plan' | 'progress'>
+
+/** localStorage es entrada no confiable: lo que no valida se descarta y se vuelve a empezar */
+function readPersisted(raw: unknown): Persisted {
+  const s = (raw ?? {}) as Partial<Persisted>
+  const profile = profileSchema.safeParse(s.profile)
+  if (!profile.success) return {}
+  const plan = s.plan
+  const planOk =
+    plan &&
+    Array.isArray(plan.days) &&
+    profileSchema.safeParse(plan.profile).success &&
+    plan.days.every((d) => Array.isArray(d?.items))
+  const progress = s.progress
+  const progressOk =
+    planOk && progress?.planId === plan.id && typeof progress.done === 'object' && progress.done
+  return {
+    profile: profile.data,
+    plan: planOk ? plan : undefined,
+    progress: progressOk ? progress : undefined,
+  }
+}
+
+export const usePlanStore = create<PlanState>()(
+  persist(
+    (set, get) => ({
+      createPlan: (profile) => set({ profile, plan: build(profile), progress: undefined }),
+      regenerate: () => {
+        const { plan } = get()
+        if (plan) set({ plan: build(plan.profile), progress: undefined })
+      },
+      toggleSet: (day, item, setIdx) => {
+        const { plan, progress } = get()
+        if (!plan) return
+        const same = progress?.planId === plan.id && progress.day === day
+        const done = same ? { ...progress.done } : {}
+        const count = done[item] ?? 0
+        done[item] = setIdx < count ? setIdx : setIdx + 1
+        set({ progress: { planId: plan.id, day, done } })
+      },
+    }),
+    {
+      name: 'workout-planner',
+      version: 1,
+      partialize: ({ profile, plan, progress }) => ({ profile, plan, progress }),
+      merge: (persisted, current) => ({ ...current, ...readPersisted(persisted) }),
+    },
+  ),
+)

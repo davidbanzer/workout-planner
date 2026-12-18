@@ -1,0 +1,234 @@
+import { useCallback, useState } from 'react'
+import { Link } from '@tanstack/react-router'
+import { Check, ChevronLeft, Clock, Flame, HeartPulse, ListChecks, Trophy } from 'lucide-react'
+import { getExercise, MuscleMap, muscleLabel } from '@/features/exercises'
+import { cn } from '@/lib/utils'
+import { summarizeDay } from '../domain/daySummary'
+import type { PlannedExercise, WeekPlan } from '../domain/types'
+import { usePlanStore } from '../usePlanStore'
+import { RestTimer, type Rest } from './RestTimer'
+
+interface Props {
+  plan: WeekPlan
+  /** 0-based */
+  dayIndex: number
+}
+
+export function DayView({ plan, dayIndex }: Props) {
+  const day = plan.days[dayIndex]!
+  const summary = summarizeDay(day, getExercise)
+  const progress = usePlanStore((s) => s.progress)
+  const toggleSet = usePlanStore((s) => s.toggleSet)
+  const [rest, setRest] = useState<Rest | null>(null)
+  const onRestChange = useCallback((r: Rest | null) => setRest(r), [])
+
+  const doneFor = (i: number) =>
+    progress?.planId === plan.id && progress.day === dayIndex ? (progress.done[i] ?? 0) : 0
+  const totalSets = day.items.reduce((n, it) => n + it.sets, 0)
+  const doneSets = day.items.reduce((n, it, i) => n + Math.min(doneFor(i), it.sets), 0)
+  const complete = doneSets === totalSets
+
+  function onSet(i: number, setIdx: number) {
+    const item = day.items[i]!
+    const marking = setIdx >= doneFor(i)
+    toggleSet(dayIndex, i, setIdx)
+    const isLastOfDay = marking && doneSets + (setIdx + 1 - doneFor(i)) >= totalSets
+    if (!marking || isLastOfDay) return setRest(null)
+    const nextItem = setIdx + 1 < item.sets ? item : day.items[i + 1]
+    const nextName = nextItem && getExercise(nextItem.exerciseId)?.name
+    const nextSet = setIdx + 1 < item.sets ? setIdx + 2 : 1
+    setRest({
+      endsAt: Date.now() + item.restSec * 1000,
+      total: item.restSec,
+      next: nextName && `serie ${nextSet} de ${nextName}`,
+    })
+  }
+
+  return (
+    <article className={cn('pb-6', rest && 'pb-40')}>
+      <Link
+        to="/plan"
+        className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-full pr-3 pl-1 text-sm font-medium text-muted-foreground hover:text-foreground"
+      >
+        <ChevronLeft className="size-5" aria-hidden /> Tu semana
+      </Link>
+
+      <header className="mt-2 flex items-end gap-4">
+        <div className="flex-1">
+          <p className="text-sm text-muted-foreground">
+            Día {dayIndex + 1} de {plan.days.length}
+          </p>
+          <h1 className="mt-1 text-5xl font-display text-balance">{day.title}</h1>
+          <div className="mt-4 flex flex-wrap gap-2 text-sm">
+            <Stat icon={ListChecks}>{day.items.length} ejercicios</Stat>
+            <Stat icon={Clock}>{summary.minutes} min aprox.</Stat>
+          </div>
+        </div>
+        <div className="flex w-28 shrink-0 gap-1">
+          {(['front', 'back'] as const).map((v) => (
+            <MuscleMap key={v} view={v} primary={summary.primary} secondary={summary.secondary} />
+          ))}
+        </div>
+      </header>
+
+      <div className="mt-6">
+        <div className="flex justify-between text-sm">
+          <span className="text-muted-foreground">Series hechas</span>
+          <span className="font-semibold tabular-nums">
+            {doneSets} de {totalSets}
+          </span>
+        </div>
+        <div className="mt-2 h-2 overflow-hidden rounded-full bg-border">
+          <div
+            className="h-full rounded-full bg-primary transition-[width] duration-500"
+            style={{ width: `${(doneSets / totalSets) * 100}%` }}
+          />
+        </div>
+      </div>
+
+      <Block icon={Flame} title="Calentamiento, 5 min">
+        Cinta o bici suave y después una serie liviana del primer ejercicio.
+      </Block>
+
+      <ol className="mt-4 space-y-3">
+        {day.items.map((item, i) => (
+          <ExerciseItem
+            key={`${i}-${item.exerciseId}`}
+            item={item}
+            index={i}
+            done={doneFor(i)}
+            onSet={(s) => onSet(i, s)}
+          />
+        ))}
+      </ol>
+
+      {day.cardio && (
+        <Block icon={HeartPulse} title={`Cardio, ${day.cardio.minutes} min`}>
+          {day.cardio.note}
+        </Block>
+      )}
+
+      {complete && (
+        <div
+          role="status"
+          className="mt-6 flex animate-in items-center gap-4 rounded-3xl bg-primary p-5 text-primary-foreground zoom-in-95 fade-in"
+        >
+          <Trophy className="size-8 shrink-0" aria-hidden />
+          <div>
+            <p className="text-3xl font-display">Día completo</p>
+            <p className="text-sm opacity-80">
+              Hiciste las {totalSets} series. Toca estirar e hidratarse.
+            </p>
+          </div>
+        </div>
+      )}
+
+      {rest && <RestTimer rest={rest} onChange={onRestChange} />}
+    </article>
+  )
+}
+
+function ExerciseItem({
+  item,
+  index,
+  done,
+  onSet,
+}: {
+  item: PlannedExercise
+  index: number
+  done: number
+  onSet: (set: number) => void
+}) {
+  const ex = getExercise(item.exerciseId)
+  if (!ex) return null
+  const finished = done >= item.sets
+  return (
+    <li
+      className={cn(
+        'rounded-3xl border-2 bg-card p-4 transition-colors',
+        finished ? 'border-primary/40' : 'border-transparent',
+      )}
+    >
+      <div className="flex gap-3">
+        <span
+          className={cn(
+            'grid size-7 shrink-0 place-items-center rounded-full text-sm font-semibold tabular-nums',
+            finished ? 'bg-primary text-primary-foreground' : 'bg-secondary',
+          )}
+          aria-hidden
+        >
+          {finished ? <Check className="size-4" /> : index + 1}
+        </span>
+        <div className="min-w-0 flex-1">
+          <Link
+            to="/exercise/$id"
+            params={{ id: ex.id }}
+            className="leading-snug font-semibold underline-offset-4 hover:underline"
+          >
+            {ex.name}
+          </Link>
+          <p className="truncate text-sm text-muted-foreground">
+            {ex.primaryMuscles.map((m) => muscleLabel[m]).join(', ')}
+          </p>
+        </div>
+        <div className="text-right">
+          <p className="text-3xl font-display whitespace-nowrap tabular-nums">
+            {item.sets} × {item.reps}
+          </p>
+          <p className="text-xs text-muted-foreground">Descanso {item.restSec} s</p>
+        </div>
+      </div>
+      <div className="mt-4 flex flex-wrap gap-2" role="group" aria-label={`Series de ${ex.name}`}>
+        {Array.from({ length: item.sets }, (_, s) => {
+          const isDone = s < done
+          return (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={isDone}
+              aria-label={`Serie ${s + 1}`}
+              onClick={() => onSet(s)}
+              className={cn(
+                'grid size-11 place-items-center rounded-full border-2 font-semibold tabular-nums transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-90',
+                isDone
+                  ? 'border-primary bg-primary text-primary-foreground'
+                  : 'border-border text-muted-foreground',
+              )}
+            >
+              {isDone ? <Check className="size-5" strokeWidth={3} /> : s + 1}
+            </button>
+          )
+        })}
+      </div>
+    </li>
+  )
+}
+
+function Stat({ icon: Icon, children }: { icon: typeof Clock; children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 font-medium">
+      <Icon className="size-4 text-primary" aria-hidden />
+      {children}
+    </span>
+  )
+}
+
+function Block({
+  icon: Icon,
+  title,
+  children,
+}: {
+  icon: typeof Clock
+  title: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className="mt-4 flex gap-3 rounded-3xl border border-dashed border-border p-4">
+      <Icon className="mt-0.5 size-5 shrink-0 text-highlight" aria-hidden />
+      <div>
+        <p className="font-semibold">{title}</p>
+        <p className="text-sm text-muted-foreground">{children}</p>
+      </div>
+    </div>
+  )
+}
