@@ -1,4 +1,4 @@
-export * from './profile.schema'
+export * from './domain/profile.schema'
 export { goalLabel, emphasisLabel } from './labels'
-export { ProfileWizard } from './ProfileWizard'
-export { ProfileSummary } from './ProfileSummary'
+export { ProfileWizard } from './screens/ProfileWizard'
+export { ProfileSummary } from './components/ProfileSummary'

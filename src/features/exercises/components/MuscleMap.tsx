@@ -1,7 +1,7 @@
 import { cn } from '@/lib/utils'
+import type { View } from '../domain/muscleView'
 import type { Muscle } from '../domain/types'
 
-import type { View } from '../domain/muscleView'
 interface Region {
   muscles: readonly Muscle[]
   d: string
@@ -69,7 +69,7 @@ interface MuscleMapProps {
   glow?: boolean
   /** Enciende los músculos principales de a uno al montar (respeta movimiento reducido) */
   animate?: boolean
-  /** El trazo separa las placas: debe ser el color del fondo donde se dibuja (stroke-card, stroke-background) */
+  /** Por defecto ocupa el ancho del contenedor. El trazo separa las placas: debe ser el color del fondo donde se dibuja (stroke-card, stroke-background) */
   className?: string
 }
 
@@ -103,7 +103,7 @@ export function MuscleMap({
             animate && muscles.some((m) => primary.includes(m)) && 'animate-light-up',
             glow &&
               muscles.some((m) => primary.includes(m)) &&
-              '[filter:drop-shadow(0_0_5px_color-mix(in_oklab,var(--primary)_45%,transparent))]',
+              '[filter:drop-shadow(0_0_5px_var(--glow))]',
           )}
         />
       ))}
@@ -115,7 +115,8 @@ export function MuscleMap({
     <svg
       viewBox="0 0 120 215"
       aria-hidden
-      className={cn('stroke-background', className)}
+      // Ancho y proporción explícitos: sin ellos Safari calcula mal el SVG en grid y flex (se desborda o colapsa)
+      className={cn('block aspect-[120/215] h-auto w-full stroke-background', className)}
       strokeWidth={1.6}
       strokeLinejoin="round"
     >
@@ -123,5 +124,19 @@ export function MuscleMap({
       {shapes}
       <g transform={MIRROR}>{shapes}</g>
     </svg>
+  )
+}
+
+/** Figura de frente y de espalda, lado a lado */
+export function BodyMap({
+  className,
+  style,
+  ...map
+}: Omit<MuscleMapProps, 'view'> & { style?: React.CSSProperties }) {
+  return (
+    <div className={cn('grid grid-cols-2 gap-[6%]', className)} style={style}>
+      <MuscleMap view="front" {...map} />
+      <MuscleMap view="back" {...map} />
+    </div>
   )
 }

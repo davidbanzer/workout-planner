@@ -35,7 +35,8 @@ function Page() {
   return (
     <ExerciseList
       filters={Route.useSearch()}
-      onFiltersChange={(search) => navigate({ search, replace: true })}
+      // Sin transición de pantalla: filtrar mientras se escribe tiene que ser inmediato
+      onFiltersChange={(search) => navigate({ search, replace: true, viewTransition: false })}
     />
   )
 }

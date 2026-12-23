@@ -2,11 +2,11 @@ import { Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
+import { ExerciseRow } from '../components/ExerciseRow'
 import { catalog } from '../data/catalog'
 import { filterExercises } from '../domain/filterExercises'
 import { EQUIPMENT, type Equipment } from '../domain/types'
 import { equipmentLabel, MUSCLE_GROUPS, type MuscleGroupId } from '../labels'
-import { ExerciseRow } from './ExerciseRow'
 
 export interface CatalogFilters {
   q?: string
@@ -30,8 +30,8 @@ export function ExerciseList({ filters, onFiltersChange }: Props) {
 
   return (
     <div>
-      <header className="pt-6 pb-4">
-        <h1 className="text-5xl font-display">Ejercicios</h1>
+      <header className="pt-2 pb-3">
+        <h1 className="text-5xl font-display md:text-6xl">Ejercicios</h1>
         <p className="mt-2 text-muted-foreground" aria-live="polite">
           {filtered
             ? `${results.length} de ${catalog.length} ejercicios`
@@ -39,7 +39,10 @@ export function ExerciseList({ filters, onFiltersChange }: Props) {
         </p>
       </header>
 
-      <div className="sticky top-0 z-10 -mx-4 space-y-3 bg-background/90 px-4 pt-2 pb-3 backdrop-blur">
+      <div
+        // Con el teléfono acostado no queda fijo: taparía media pantalla
+        className="top-0 z-10 -mx-4 space-y-3 bg-background/90 px-4 pt-2 pb-3 backdrop-blur md:-mx-8 md:px-8 [@media(min-height:30rem)]:sticky"
+      >
         <div className="relative">
           <Search
             className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground"
@@ -80,7 +83,7 @@ export function ExerciseList({ filters, onFiltersChange }: Props) {
       </div>
 
       {results.length ? (
-        <ul>
+        <ul className="md:grid md:grid-cols-2 md:gap-x-10">
           {results.map((e) => (
             <ExerciseRow key={e.id} exercise={e} />
           ))}
@@ -103,7 +106,7 @@ function ChipRow({ label, children }: { label: string; children: React.ReactNode
     <div
       role="group"
       aria-label={label}
-      className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto px-4"
+      className="-mx-4 flex [scrollbar-width:none] gap-2 overflow-x-auto overscroll-x-contain px-4 md:-mx-8 md:flex-wrap md:px-8"
     >
       {children}
     </div>
@@ -120,7 +123,7 @@ function Chip({
       type="button"
       aria-pressed={pressed}
       className={cn(
-        'h-9 shrink-0 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring',
+        'h-10 shrink-0 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-95',
         pressed
           ? variant === 'solid'
             ? 'border-primary bg-primary text-primary-foreground'

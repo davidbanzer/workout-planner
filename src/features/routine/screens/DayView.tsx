@@ -1,30 +1,20 @@
 import { useCallback, useState } from 'react'
 import { Link, useNavigate } from '@tanstack/react-router'
-import {
-  ArrowLeftRight,
-  Check,
-  ChevronLeft,
-  Clock,
-  Flame,
-  HeartPulse,
-  ListChecks,
-  Trophy,
-} from 'lucide-react'
+import { Check, ChevronLeft, Clock, Flame, HeartPulse, ListChecks, Trophy } from 'lucide-react'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
-import {
-  ExerciseAnimation,
-  getExercise,
-  MuscleMap,
-  muscleLabel,
-  type Exercise,
-} from '@/features/exercises'
+import { BodyMap, getExercise, type Exercise } from '@/features/exercises'
+import { useReducedMotion } from '@/lib/useReducedMotion'
 import { cn } from '@/lib/utils'
-import { summarizeDay } from '../domain/daySummary'
-import type { PlannedExercise, WeekPlan } from '../domain/types'
+import { ExerciseItem } from '../components/ExerciseItem'
+import { RestTimer, type Rest } from '../components/RestTimer'
+import { Stat } from '../components/Stat'
+import { SwapDrawer } from '../components/SwapDrawer'
+import { nextPending, summarizeDay } from '../domain/daySummary'
+import type { WeekPlan } from '../domain/types'
 import { usePlanStore } from '../usePlanStore'
-import { RestTimer, type Rest } from './RestTimer'
-import { SwapDrawer } from './SwapDrawer'
+
+const itemId = (i: number) => `ejercicio-${i + 1}`
 
 interface Props {
   plan: WeekPlan
@@ -38,6 +28,7 @@ export function DayView({ plan, dayIndex }: Props) {
   const swapExercise = usePlanStore((s) => s.swapExercise)
   const finishSession = usePlanStore((s) => s.finishSession)
   const navigate = useNavigate()
+  const reduced = useReducedMotion()
   const [rest, setRest] = useState<Rest | null>(null)
   const [swapping, setSwapping] = useState<{ item: number; exercise: Exercise } | null>(null)
   const onRestChange = useCallback((r: Rest | null) => setRest(r), [])
@@ -52,6 +43,11 @@ export function DayView({ plan, dayIndex }: Props) {
   }
   const summary = summarizeDay(day, getExercise)
   const doneFor = (i: number) => session?.done[i] ?? 0
+  const sets = day.items.map((it) => it.sets)
+  const done = day.items.map((_, i) => doneFor(i))
+  // El último que se tocó sigue siendo el actual hasta terminarlo; si no, el primero pendiente
+  const [last, setLast] = useState(0)
+  const current = done[last]! < sets[last]! ? last : nextPending(sets, done, last)
 
   function onFinish() {
     finishSession(dayIndex)
@@ -83,20 +79,25 @@ export function DayView({ plan, dayIndex }: Props) {
     const item = day.items[i]!
     const marking = setIdx >= doneFor(i)
     toggleSet(dayIndex, i, setIdx)
-    const isLastOfDay = marking && doneSets + (setIdx + 1 - doneFor(i)) >= totalSets
-    if (!marking || isLastOfDay) return setRest(null)
-    const nextItem = setIdx + 1 < item.sets ? item : day.items[i + 1]
-    const nextName = nextItem && getExercise(nextItem.exerciseId)?.name
-    const nextSet = setIdx + 1 < item.sets ? setIdx + 2 : 1
+    setLast(i)
+    const finished = marking && setIdx + 1 >= item.sets
+    const nextIdx = finished ? nextPending(sets, done, i) : i
+    if (!marking || nextIdx < 0) return setRest(null)
+    if (finished) {
+      document
+        .getElementById(itemId(nextIdx))
+        ?.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' })
+    }
+    const nextSet = finished ? doneFor(nextIdx) + 1 : setIdx + 2
     setRest({
       endsAt: Date.now() + item.restSec * 1000,
       total: item.restSec,
-      next: nextName && `serie ${nextSet} de ${nextName}`,
+      next: `serie ${nextSet} de ${getExercise(day.items[nextIdx]!.exerciseId)?.name}`,
     })
   }
 
   return (
-    <article className={cn('pb-6', rest && 'pb-40')}>
+    <article className={cn(rest && 'pb-36')}>
       <Link
         to="/plan"
         className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-full pr-3 pl-1 text-sm font-medium text-muted-foreground hover:text-foreground"
@@ -105,24 +106,26 @@ export function DayView({ plan, dayIndex }: Props) {
       </Link>
 
       <header className="mt-2 flex items-end gap-4">
-        <div className="flex-1">
+        <div className="min-w-0 flex-1">
           <p className="text-sm text-muted-foreground">
             Día {dayIndex + 1} de {plan.days.length}
           </p>
-          <h1 className="mt-1 text-5xl font-display text-balance">{day.title}</h1>
+          <h1 className="mt-1 text-5xl font-display text-balance md:text-6xl">{day.title}</h1>
           <div className="mt-4 flex flex-wrap gap-2 text-sm">
             <Stat icon={ListChecks}>{day.items.length} ejercicios</Stat>
             <Stat icon={Clock}>{summary.minutes} min aprox.</Stat>
           </div>
         </div>
-        <div className="flex w-28 shrink-0 gap-1">
-          {(['front', 'back'] as const).map((v) => (
-            <MuscleMap key={v} view={v} primary={summary.primary} secondary={summary.secondary} />
-          ))}
-        </div>
+        <BodyMap
+          primary={summary.primary}
+          secondary={summary.secondary}
+          className="w-28 shrink-0 min-[400px]:w-32 md:w-40"
+          style={{ viewTransitionName: `dia-${dayIndex}` }}
+        />
       </header>
 
-      <div className="mt-6">
+      {/* Queda fijo arriba: el avance se ve en cualquier punto de la lista */}
+      <div className="sticky top-0 z-20 -mx-4 mt-3 bg-background/90 px-4 py-3 backdrop-blur md:-mx-8 md:px-8">
         <div className="flex justify-between text-sm">
           <span className="text-muted-foreground">Series hechas</span>
           <span className="font-semibold tabular-nums">
@@ -131,8 +134,8 @@ export function DayView({ plan, dayIndex }: Props) {
         </div>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-border">
           <div
-            className="h-full rounded-full bg-primary transition-[width] duration-500"
-            style={{ width: `${(doneSets / totalSets) * 100}%` }}
+            className="h-full origin-left rounded-full bg-primary transition-transform duration-500 ease-out"
+            style={{ transform: `scaleX(${doneSets / totalSets})` }}
           />
         </div>
       </div>
@@ -141,13 +144,15 @@ export function DayView({ plan, dayIndex }: Props) {
         Cinta o bici suave y después una serie liviana del primer ejercicio.
       </Block>
 
-      <ol className="mt-4 space-y-3">
+      <ol className="mt-4 grid gap-3 md:grid-cols-2">
         {day.items.map((item, i) => (
           <ExerciseItem
             key={`${i}-${item.exerciseId}`}
+            id={itemId(i)}
             item={item}
             index={i}
-            done={doneFor(i)}
+            done={done[i]!}
+            current={i === current}
             swapped={i in swaps}
             onSet={(s) => onSet(i, s)}
             onSwap={(exercise) => setSwapping({ item: i, exercise })}
@@ -201,120 +206,6 @@ export function DayView({ plan, dayIndex }: Props) {
   )
 }
 
-function ExerciseItem({
-  item,
-  index,
-  done,
-  swapped,
-  onSet,
-  onSwap,
-}: {
-  item: PlannedExercise
-  index: number
-  done: number
-  swapped: boolean
-  onSet: (set: number) => void
-  onSwap: (exercise: Exercise) => void
-}) {
-  const ex = getExercise(item.exerciseId)
-  if (!ex) return null
-  const finished = done >= item.sets
-  return (
-    <li
-      className={cn(
-        'rounded-3xl border-2 bg-card p-4 transition-colors',
-        finished ? 'border-primary/40' : 'border-transparent',
-      )}
-    >
-      <div className="flex gap-3">
-        <div className="relative w-16 shrink-0 self-start">
-          <ExerciseAnimation exercise={ex} className="w-full rounded-2xl bg-background p-1" />
-          <span
-            className={cn(
-              'absolute -top-1.5 -left-1.5 grid size-6 place-items-center rounded-full text-xs font-semibold tabular-nums ring-2 ring-card',
-              finished ? 'bg-primary text-primary-foreground' : 'bg-secondary',
-            )}
-            aria-hidden
-          >
-            {finished ? <Check className="size-3.5" /> : index + 1}
-          </span>
-        </div>
-        <div className="min-w-0 flex-1">
-          <Link
-            to="/exercise/$id"
-            params={{ id: ex.id }}
-            className="leading-snug font-semibold underline-offset-4 hover:underline"
-          >
-            {ex.name}
-          </Link>
-          <p className="truncate text-sm text-muted-foreground">
-            {ex.primaryMuscles.map((m) => muscleLabel[m]).join(', ')}
-          </p>
-          {swapped && (
-            <p className="mt-1 inline-flex rounded-full bg-highlight/15 px-2 py-0.5 text-xs font-medium text-highlight">
-              Cambiado solo hoy
-            </p>
-          )}
-        </div>
-        <div className="text-right">
-          <p className="text-3xl font-display whitespace-nowrap tabular-nums">
-            {item.sets} × {item.reps}
-          </p>
-          <p className="text-xs text-muted-foreground">Descanso {item.restSec} s</p>
-        </div>
-      </div>
-      <div className="mt-4 flex items-center gap-2">
-        <div
-          className="flex flex-1 flex-wrap gap-2"
-          role="group"
-          aria-label={`Series de ${ex.name}`}
-        >
-          {Array.from({ length: item.sets }, (_, s) => {
-            const isDone = s < done
-            return (
-              <button
-                key={s}
-                type="button"
-                aria-pressed={isDone}
-                aria-label={`Serie ${s + 1}`}
-                onClick={() => onSet(s)}
-                className={cn(
-                  'grid size-11 place-items-center rounded-full border-2 font-semibold tabular-nums transition-all outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-card active:scale-90',
-                  isDone
-                    ? 'border-primary bg-primary text-primary-foreground'
-                    : 'border-border text-muted-foreground',
-                )}
-              >
-                {isDone ? <Check className="size-5" strokeWidth={3} /> : s + 1}
-              </button>
-            )
-          })}
-        </div>
-        {!finished && (
-          <button
-            type="button"
-            onClick={() => onSwap(ex)}
-            className="flex size-11 shrink-0 items-center justify-center rounded-full text-highlight outline-none hover:bg-highlight/10 focus-visible:ring-2 focus-visible:ring-ring"
-            aria-label={`Máquina ocupada: cambiar ${ex.name}`}
-            title="Máquina ocupada"
-          >
-            <ArrowLeftRight className="size-5" aria-hidden />
-          </button>
-        )}
-      </div>
-    </li>
-  )
-}
-
-function Stat({ icon: Icon, children }: { icon: typeof Clock; children: React.ReactNode }) {
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-card px-3 py-1.5 font-medium">
-      <Icon className="size-4 text-primary" aria-hidden />
-      {children}
-    </span>
-  )
-}
-
 function Block({
   icon: Icon,
   title,
@@ -325,7 +216,7 @@ function Block({
   children: React.ReactNode
 }) {
   return (
-    <div className="mt-4 flex gap-3 rounded-3xl border border-dashed border-border p-4">
+    <div className="mt-3 flex gap-3 rounded-3xl border border-dashed border-border p-4">
       <Icon className="mt-0.5 size-5 shrink-0 text-highlight" aria-hidden />
       <div>
         <p className="font-semibold">{title}</p>

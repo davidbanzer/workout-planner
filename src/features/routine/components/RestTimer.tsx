@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
+import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 
 export interface Rest {
   endsAt: number
@@ -27,29 +29,34 @@ export function RestTimer({ rest, onChange }: Props) {
   useEffect(() => {
     if (left > 0) return
     navigator.vibrate?.([200, 100, 200])
+    // iPhone no vibra desde la web: el aviso también se ve
+    toast('Terminó el descanso', { description: rest.next && `Sigue: ${rest.next}` })
     onChange(null)
-  }, [left, onChange])
+  }, [left, onChange, rest.next])
 
   return (
     <div
       role="timer"
       aria-label="Descanso"
-      className="fixed inset-x-0 bottom-[calc(4.25rem+env(safe-area-inset-bottom))] z-30 mx-auto max-w-lg animate-in px-3 duration-200 fade-in slide-in-from-bottom-4"
+      className="fixed right-0 bottom-[calc(var(--nav-h)+0.75rem)] left-(--rail-w) z-30 mx-auto max-w-lg animate-in px-3 duration-300 ease-out fade-in slide-in-from-bottom-8"
     >
-      <div className="overflow-hidden rounded-3xl border border-primary/30 bg-card shadow-2xl shadow-black/50">
+      <div className="overflow-hidden rounded-3xl border border-primary/30 bg-card shadow-2xl shadow-black/20 dark:shadow-black/50">
         <div
-          className="h-1 bg-primary transition-[width] duration-300 ease-linear"
-          style={{ width: `${(left / rest.total) * 100}%` }}
+          className="h-1.5 origin-left bg-primary transition-transform duration-1000 ease-linear"
+          style={{ transform: `scaleX(${left / rest.total})` }}
         />
         <div className="flex items-center gap-3 p-4">
           <div className="min-w-0 flex-1">
             <p className="text-sm text-muted-foreground">Descanso</p>
-            <p className="text-5xl font-display text-primary tabular-nums" aria-live="off">
+            <p
+              className={cn(
+                'text-4xl font-display text-primary tabular-nums min-[360px]:text-5xl',
+                left <= 3 && 'animate-pulse',
+              )}
+              aria-live="off"
+            >
               {fmt(left)}
             </p>
-            {rest.next && (
-              <p className="mt-1 truncate text-sm text-muted-foreground">Sigue: {rest.next}</p>
-            )}
           </div>
           <Button
             variant="secondary"
@@ -64,6 +71,9 @@ export function RestTimer({ rest, onChange }: Props) {
             Saltar
           </Button>
         </div>
+        {rest.next && (
+          <p className="-mt-2 px-4 pb-4 text-sm text-muted-foreground">Sigue: {rest.next}</p>
+        )}
       </div>
     </div>
   )

@@ -49,14 +49,13 @@ export function SwapDrawer({ exercise, level, exclude, onClose, onPick }: Props)
               <button
                 type="button"
                 onClick={() => onPick(alt.id, permanent)}
-                className="flex w-full items-center gap-4 py-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring active:opacity-70"
+                className="flex w-full items-center gap-4 py-3 text-left transition-opacity outline-none focus-visible:ring-2 focus-visible:ring-ring active:opacity-70"
               >
-                <div className="w-11 shrink-0 rounded-xl bg-card px-1.5 py-1">
+                <div className="w-11 shrink-0 rounded-xl bg-background px-1.5 py-1">
                   <MuscleMap
                     view={dominantView(alt.primaryMuscles, alt.secondaryMuscles)}
                     primary={alt.primaryMuscles}
                     secondary={alt.secondaryMuscles}
-                    className="stroke-card"
                   />
                 </div>
                 <div className="min-w-0 flex-1">

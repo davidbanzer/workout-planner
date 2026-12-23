@@ -1,10 +1,9 @@
-import type { Limb, Pose, Vec, View } from '../domain/skeleton'
+import type { Contact, Limb, Pose, Vec, View } from '../domain/skeleton'
 import type { Equipment, Exercise } from '../domain/types'
 
 /** Lo que se dibuja en el punto de contacto */
 export type ToolKind =
   'barbell' | 'dumbbell' | 'kettlebell' | 'cable' | 'band' | 'lever' | 'pad' | 'plate' | 'none'
-export type Contact = 'hand' | 'elbow' | 'ankle' | 'knee' | 'hip' | 'shoulder' | 'foot'
 export type Segment = 'torso' | 'upper' | 'fore' | 'thigh' | 'shin'
 
 export interface Tool {
@@ -32,6 +31,9 @@ export interface Motion {
   /** Segmentos a resaltar aunque no se muevan (ejercicios isométricos) */
   focus?: Segment[]
 }
+
+/** Con el equipo ya resuelto: lista para dibujar */
+export type ResolvedMotion = Motion & { tool: Tool & { kind: ToolKind } }
 
 export const VIEWBOX = '0 0 160 150'
 const TALL = '0 -16 160 166'
@@ -467,7 +469,7 @@ const AUTO: Record<Equipment, ToolKind> = {
 }
 
 /** Postura y equipo listos para dibujar; undefined si el ejercicio no tiene animación */
-export function motionFor(e: Exercise): (Motion & { tool: Tool & { kind: ToolKind } }) | undefined {
+export function motionFor(e: Exercise): ResolvedMotion | undefined {
   const entry = EXERCISE_MOTION[e.id]
   if (!entry) return undefined
   const m: Motion = MOTIONS[entry.motion]

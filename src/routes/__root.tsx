@@ -1,7 +1,7 @@
 import { lazy, Suspense } from 'react'
 import { createRootRoute, Link, Outlet } from '@tanstack/react-router'
-import { CalendarDays, Dumbbell, Home, User, type LucideIcon } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { MainNav } from '@/app/MainNav'
 import { UpdatePrompt } from '@/app/UpdatePrompt'
 import { Toaster } from '@/components/ui/sonner'
 
@@ -13,13 +13,6 @@ const RouterDevtools = import.meta.env.DEV
     )
   : () => null
 
-const tabs: { to: '/' | '/plan' | '/exercises' | '/profile'; label: string; icon: LucideIcon }[] = [
-  { to: '/', label: 'Inicio', icon: Home },
-  { to: '/plan', label: 'Semana', icon: CalendarDays },
-  { to: '/exercises', label: 'Ejercicios', icon: Dumbbell },
-  { to: '/profile', label: 'Perfil', icon: User },
-]
-
 export const Route = createRootRoute({
   component: RootLayout,
   notFoundComponent: NotFound,
@@ -27,31 +20,11 @@ export const Route = createRootRoute({
 
 function RootLayout() {
   return (
-    <div className="mx-auto flex min-h-dvh max-w-lg flex-col">
-      <main className="flex-1 p-4 pb-24">
+    <div className="overflow-x-clip md:pl-(--rail-w)">
+      <main className="mx-auto max-w-lg p-4 pb-[calc(var(--nav-h)+1.5rem)] md:max-w-4xl md:px-8">
         <Outlet />
       </main>
-      <nav
-        aria-label="Navegación principal"
-        className="fixed inset-x-0 bottom-0 z-40 border-t bg-card pb-[env(safe-area-inset-bottom)]"
-      >
-        <ul className="mx-auto grid max-w-lg grid-cols-4">
-          {tabs.map(({ to, label, icon: Icon }) => (
-            <li key={to}>
-              <Link
-                to={to}
-                activeOptions={{ exact: to === '/' }}
-                activeProps={{ className: 'text-primary' }}
-                inactiveProps={{ className: 'text-muted-foreground' }}
-                className="flex min-h-14 flex-col items-center justify-center gap-1 text-xs font-medium"
-              >
-                <Icon className="size-5" aria-hidden />
-                {label}
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <MainNav />
       <Toaster position="top-center" />
       <UpdatePrompt />
       <Suspense>

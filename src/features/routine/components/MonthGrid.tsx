@@ -17,7 +17,7 @@ export function MonthGrid({ plan, history, week, next }: Props) {
   const grid = monthGrid(plan, history)
   const done = grid.flat().filter(Boolean).length
   return (
-    <section aria-labelledby="month" className="mt-6 rounded-3xl bg-card p-4">
+    <section aria-labelledby="month" className="rounded-3xl bg-card p-4">
       <div className="flex items-baseline justify-between">
         <h2 id="month" className="text-2xl font-display">
           Semana {Math.min(week + 1, CYCLE_WEEKS)} de {CYCLE_WEEKS}
@@ -72,7 +72,13 @@ export function MonthGrid({ plan, history, week, next }: Props) {
                         isNext && 'ring-2 ring-primary ring-inset',
                       )}
                     >
-                      {log && <Check className="size-4" strokeWidth={3} aria-hidden />}
+                      {log && (
+                        <Check
+                          className="size-4 animate-in duration-300 zoom-in-0"
+                          strokeWidth={3}
+                          aria-hidden
+                        />
+                      )}
                       <span className="sr-only">
                         {plan.days[d]!.title}: {log ? 'hecho' : isNext ? 'te toca' : 'pendiente'}
                       </span>

@@ -25,8 +25,8 @@ function Page() {
 
   if (profile && paso === undefined && !redo) {
     return (
-      <div className="pt-6 pb-6">
-        <h1 className="text-5xl font-display">Tu perfil</h1>
+      <div className="mx-auto max-w-lg pt-2">
+        <h1 className="text-5xl font-display md:text-6xl">Tu perfil</h1>
         <p className="mt-2 text-muted-foreground">
           Toca una respuesta para cambiarla. Tu rutina se arma de nuevo al guardar.
         </p>

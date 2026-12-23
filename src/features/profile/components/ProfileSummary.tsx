@@ -1,7 +1,7 @@
 import { ChevronRight } from 'lucide-react'
-import { levelLabel } from '@/features/exercises/labels'
-import { emphasisLabel, goalLabel } from './labels'
-import type { Profile } from './profile.schema'
+import { levelLabel } from '@/features/exercises'
+import type { Profile } from '../domain/profile.schema'
+import { emphasisLabel, goalLabel } from '../labels'
 
 interface Props {
   profile: Profile

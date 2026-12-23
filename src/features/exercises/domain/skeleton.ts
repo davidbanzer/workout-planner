@@ -111,6 +111,30 @@ export function solve(p: Pose, view: View = 'side'): Skeleton {
   }
 }
 
+export type Contact = 'hand' | 'elbow' | 'ankle' | 'knee' | 'hip' | 'shoulder' | 'foot'
+
+/** Punto del cuerpo que toca el equipo */
+export function contact(s: Skeleton, at: Contact, far: boolean): Vec {
+  const arm = far ? s.armB : s.arm
+  const leg = far ? s.legB : s.leg
+  switch (at) {
+    case 'hand':
+      return arm.points[2]
+    case 'elbow':
+      return arm.points[1]
+    case 'shoulder':
+      return arm.points[0]
+    case 'ankle':
+      return leg.points[2]
+    case 'knee':
+      return leg.points[1]
+    case 'hip':
+      return leg.points[0]
+    case 'foot':
+      return [(leg.points[2][0] + leg.toe[0]) / 2, (leg.points[2][1] + leg.toe[1]) / 2]
+  }
+}
+
 function lerpLimb(a: Limb, b: Limb, t: number): Limb {
   if (isIK(a) && isIK(b))
     return { to: [lerp(a.to[0], b.to[0], t), lerp(a.to[1], b.to[1], t)], bend: a.bend }
@@ -143,7 +167,8 @@ export function lerpPose(a: Pose, b: Pose, t: number): Pose {
 /** Avance del ciclo: va, se queda un momento arriba, vuelve y descansa abajo (0..1..0) */
 export function cycle(x: number): number {
   const p = x - Math.floor(x)
-  const ease = (u: number) => 0.5 - 0.5 * Math.cos(Math.PI * u)
+  // Mínima sacudida: arranca y frena suave, como un movimiento humano controlado
+  const ease = (u: number) => u * u * u * (10 + u * (6 * u - 15))
   if (p < 0.4) return ease(p / 0.4)
   if (p < 0.5) return 1
   if (p < 0.9) return 1 - ease((p - 0.5) / 0.4)

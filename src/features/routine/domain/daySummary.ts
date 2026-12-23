@@ -23,3 +23,12 @@ export function summarizeDay(day: DayPlan, getExercise: (id: string) => Exercise
   const minutes = Math.max(5, Math.round((seconds / 60 + (day.cardio?.minutes ?? 0)) / 5) * 5)
   return { exercises, primary, secondary, minutes } satisfies DaySummary
 }
+
+/** Próximo ejercicio con series pendientes después de `after` (da la vuelta), o -1 si no queda otro */
+export function nextPending(sets: number[], done: number[], after: number): number {
+  for (let k = 1; k < sets.length; k++) {
+    const i = (after + k) % sets.length
+    if (done[i]! < sets[i]!) return i
+  }
+  return -1
+}

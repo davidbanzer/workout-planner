@@ -37,41 +37,7 @@ Fuera del MVP (para después): cuentas y sincronización entre dispositivos, his
 
 Organizada por **features**. La lógica de dominio (generar rutinas, buscar alternativas) son **funciones puras en TS sin React**, así se testean y se pueden mover a un backend sin reescribirlas.
 
-```
-src/
-├── main.tsx
-├── app/
-│   ├── providers.tsx          # Router, theme
-│   └── router.ts
-├── routes/                    # TanStack file routes: finas, solo componen features
-│   ├── __root.tsx             # layout mobile: header + bottom nav
-│   ├── index.tsx              # onboarding / perfil
-│   ├── plan.index.tsx         # semana
-│   ├── plan.$day.tsx          # rutina del día
-│   └── exercise.$id.tsx       # detalle + alternativas
-├── features/
-│   ├── profile/
-│   │   ├── profile.schema.ts  # zod: Profile
-│   │   ├── ProfileForm.tsx    # wizard por pasos
-│   │   └── useProfileStore.ts
-│   ├── routine/
-│   │   ├── domain/
-│   │   │   ├── splits.ts           # días -> plantilla de split
-│   │   │   ├── goalParams.ts       # objetivo -> series/reps/descanso
-│   │   │   ├── generateWeek.ts     # Profile -> WeekPlan (puro)
-│   │   │   └── generateWeek.test.ts
-│   │   ├── components/        # WeekView, DayView, ExerciseRow
-│   │   └── usePlanStore.ts    # planes guardados + sesiones completadas
-│   └── exercises/
-│       ├── domain/
-│       │   ├── findAlternatives.ts
-│       │   └── findAlternatives.test.ts
-│       ├── data/catalog.ts     # tipado: el compilador valida cada ejercicio
-│       └── components/        # ExerciseAnimation, SwapSheet (Drawer de shadcn)
-├── components/ui/             # generados por shadcn (no se editan a mano salvo theming)
-├── lib/                       # utils (cn), fechas
-└── styles/globals.css         # tokens de color (sección 7)
-```
+La estructura de carpetas vigente está en el [README](./README.md#cómo-está-organizado).
 
 Reglas:
 - `routes/` no tiene lógica: lee params y renderiza componentes de `features/`.
@@ -121,19 +87,21 @@ interface SessionLog { planId: string; dayIndex: number; date: string /* YYYY-MM
    - 4 días: Torso / Pierna ×2
    - 5 días: Empuje / Tirón / Pierna / Torso / Pierna
    - 6 días: Empuje / Tirón / Pierna ×2
-2. **Objetivo → parámetros** (`goalParams.ts`):
+   - Con zona "Piernas y glúteos", 5 y 6 días pasan a tener 3 días de pierna (`LOWER_SPLITS`).
+2. **Objetivo × nivel → series, reps y descanso** (tabla `SCHEMES` en `goalParams.ts`). Compuestos / aislados:
 
-   | Objetivo | Series | Reps | Descanso |
+   | Objetivo | Principiante | Intermedio | Avanzado |
    |---|---|---|---|
-   | Fuerza | 4–5 | 3–6 | 2–3 min |
-   | Hipertrofia | 3–4 | 8–12 | 60–90 s |
-   | Pérdida de grasa | 3 | 12–15 | 30–60 s (+ cardio al final) |
-   | Resistencia | 2–3 | 15–20 | 30 s |
+   | Fuerza | 3×5–8 / 2×10–12 | 5×3–5 / 3×8–10 | 5×2–4 / 3×6–8 |
+   | Hipertrofia | 3×10–12 / 2×12–15 | 4×8–12 / 3×10–15 | 5×6–10 / 4×10–12 |
+   | Pérdida de grasa (+ cardio) | 3×12–15 / 2×12–15 | 3×12–15 / 3×15–20 | 4×10–15 / 4×15–20 |
+   | Resistencia (+ cardio) | 2×12–15 / 2×15–20 | 3×15–20 / 2×20–25 | 4×15–20 / 3×20–25 |
 
-3. **Nivel**: filtra por `minLevel` y ajusta el volumen (principiante: menos ejercicios por día, más máquinas).
+3. **Nivel**, además: filtra por `minLevel`; tope de 6 / 7 / 8 ejercicios por día (7 en fuerza avanzada, para no pasar de 100 min); principiante prefiere máquina y polea, avanzado peso libre en los compuestos.
+   **Zona a priorizar**: suma ejercicios de esa zona (dos en avanzado), +1 serie en los suyos y −1 en los del resto (con piso de mantenimiento), y en días de cuerpo completo va primero.
+   **Sexo**: mujeres, ~20% menos de descanso (se recuperan antes entre series) y complementarios de cadera; hombres, de brazos y pecho. También sugiere la zona en el asistente. Pesa menos que nivel y objetivo a propósito: la respuesta al entrenamiento es muy parecida.
 4. **Altura/peso → IMC**: con IMC alto se priorizan ejercicios de bajo impacto (sin saltos) y máquinas; se muestra como dato, no como juicio.
-5. **Género**: la evidencia dice que la programación es casi igual para hombres y mujeres. Se usa solo como **énfasis por defecto** (ej. un slot extra de glúteo/pierna), editable. Mejor aún: un campo opcional "zona a priorizar".
-6. **Elección por slot**: filtra el catálogo por patrón + nivel, elige con un *seed* para que "regenerar" dé variedad y no repita ejercicio en la semana.
+5. **Elección por slot**: filtra el catálogo por patrón + nivel, elige con un *seed* para que "regenerar" dé variedad y no repita ejercicio en la semana.
 
 ## 6. Reemplazo de ejercicio ("máquina ocupada")
 
@@ -170,7 +138,7 @@ Oscura por defecto (gimnasio, pantallas OLED, ahorra batería), neutra en géner
 
 Tipografía: **Inter** (o Geist) para UI, números tabulares (`tabular-nums`) en series/reps/timer.
 
-Mobile first: diseño base para 360–430 px, `bottom nav` con 3 tabs (Hoy / Semana / Perfil), targets táctiles ≥ 44 px, acciones principales al alcance del pulgar, `safe-area-inset` para iPhone.
+Mobile first: diseño base para 360–430 px, barra inferior con 4 tabs (Inicio / Semana / Ejercicios / Perfil) que desde 768 px pasa a riel lateral con contenido en dos columnas, targets táctiles ≥ 44 px, acciones principales al alcance del pulgar, `safe-area-inset` para iPhone.
 
 ## 8. Animaciones e ilustraciones
 
@@ -178,7 +146,7 @@ Decisión: **ilustraciones propias en SVG**, sin fotos ni dataset externo (sin l
 
 - `domain/skeleton.ts`: figura de perfil o de frente armada con cinemática directa e inversa. Manos y pies apoyados quedan fijos mientras el resto se mueve.
 - `data/motions.ts`: ~45 posturas (dos poses cada una, equipo y mobiliario) y la postura de cada ejercicio del catálogo. Test: todo ejercicio tiene animación y ninguna pose sale del cuadro ni atraviesa el piso.
-- `ExerciseAnimation`: anima solo lo que está en pantalla; resalta en verde los segmentos que trabajan; con `prefers-reduced-motion` muestra las dos poses quietas.
+- `components/animation/`: `ExerciseAnimation` (tiempo, pausa y recorrido), `Figure` (cuerpo) y `ToolShape` (equipo). Anima solo lo que está en pantalla; resalta en verde los segmentos que trabajan; con `prefers-reduced-motion` muestra las dos poses quietas.
 
 ## 9. Deploy en Cloudflare
 

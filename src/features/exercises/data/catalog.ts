@@ -954,3 +954,6 @@ export const catalog: readonly Exercise[] = [
     ],
   },
 ]
+
+const byId = new Map(catalog.map((e) => [e.id, e]))
+export const getExercise = (id: string) => byId.get(id)

@@ -64,7 +64,22 @@
   --border: #e2e8f0;
   --input: #e2e8f0;
   --ring: #4d7c0f;
+  /* primary al 45%, escrito a mano: Chrome no interpola color-mix dentro de drop-shadow */
+  --glow: #4d7c0f73;
   --radius: 0.75rem;
+
+  /* Medidas del layout: barra abajo en teléfono, riel a la izquierda desde md */
+  --nav-h: calc(3.75rem + env(safe-area-inset-bottom));
+  --rail-w: 0px;
+  /* Alto útil de una pantalla que entra sin scroll (descuenta la barra y el padding de main) */
+  --page-h: calc(100dvh - var(--nav-h) - 2.5rem);
+}
+
+@media (width >= 48rem) {
+  :root {
+    --nav-h: 0px;
+    --rail-w: calc(5.5rem + env(safe-area-inset-left));
+  }
 }
 
 .dark {
@@ -90,6 +105,7 @@
   --border: #253041;
   --input: #253041;
   --ring: #b8f33a;
+  --glow: #b8f33a73;
 }
 
 /* Títulos condensados y pesados, como la cartelería de un gimnasio */
@@ -100,18 +116,55 @@
   line-height: 0.95;
 }
 
-/* Encendido secuencial del mapa muscular: el único movimiento automático de la app */
+/* Encendido secuencial del mapa muscular */
 @keyframes light-up {
   from {
     fill: var(--border);
-    filter: none;
+    filter: drop-shadow(0 0 5px transparent);
   }
 }
 @utility animate-light-up {
-  animation: light-up 450ms ease-out both;
-  animation-delay: calc(200ms + var(--i, 0) * 110ms);
-  @media (prefers-reduced-motion: reduce) {
-    animation: none;
+  animation: light-up 450ms ease-out backwards;
+  animation-delay: calc(150ms + var(--i, 0) * 70ms);
+}
+
+/* Cambio de pantalla (View Transitions, activadas en app/router.ts) */
+@keyframes page-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+@keyframes page-out {
+  to {
+    opacity: 0;
+  }
+}
+::view-transition {
+  background: var(--background);
+}
+::view-transition-old(root) {
+  animation: page-out 100ms ease-in both;
+}
+::view-transition-new(root) {
+  animation: page-in 260ms 60ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+::view-transition-group(*) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after,
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }
 

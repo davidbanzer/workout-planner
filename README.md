@@ -13,7 +13,7 @@ Tu rutina de gimnasio semanal, armada para ti en seis preguntas. Si la máquina 
 
 ## Qué hace
 
-- **Arma tu semana** a partir de sexo, altura, peso, experiencia, objetivo, días por semana (2 a 6) y la zona que quieres priorizar. Cada ejercicio trae series, repeticiones y descanso según tu objetivo, más calentamiento y cardio.
+- **Arma tu semana** a partir de sexo, altura, peso, experiencia, objetivo, días por semana (2 a 6) y la zona que quieres priorizar. El objetivo y el nivel definen series, repeticiones y descanso; la zona elegida recibe más ejercicios y más series; el sexo ajusta descansos y complementarios. Incluye calentamiento y cardio.
 - **La repite durante el mes:** un ciclo de 4 semanas con una grilla que marca los días hechos y te dice cuál te toca hoy.
 - **Te acompaña en el gimnasio:** marcas cada serie, corre el temporizador de descanso y al terminar queda en tu historial.
 - **Máquina ocupada:** con un toque ves alternativas que trabajan los mismos músculos con el mismo patrón de movimiento. Puedes cambiarla solo por hoy o dejarla en tu rutina.
@@ -55,16 +55,26 @@ El código se agrupa por funcionalidad. La lógica de cada una vive en `domain/`
 
 ```
 src/
-├── app/                 # router y aviso de versión nueva
-├── routes/              # rutas (file-based), solo arman la página
+├── app/                 # router, navegación principal y aviso de versión nueva
+├── routes/              # rutas (file-based): leen la URL y arman la página
 ├── features/
 │   ├── profile/         # las seis preguntas y su validación
 │   ├── routine/         # generador de la semana, ciclo del mes, store e historial
 │   └── exercises/       # catálogo, alternativas, mapa muscular y animaciones
 ├── components/          # selector de tema; ui/ es shadcn/ui
-├── lib/                 # tema y utilidades
-└── styles/globals.css   # tokens de color de los dos temas
+├── lib/                 # tema, movimiento reducido y utilidades
+└── styles/globals.css   # colores de los dos temas, medidas del layout y transiciones
 ```
+
+Las tres features tienen la misma forma. Para encontrar algo:
+
+| Carpeta       | Qué va                                                              |
+| ------------- | ------------------------------------------------------------------- |
+| `screens/`    | Pantallas completas, lo que muestra una ruta                        |
+| `components/` | Piezas que usan esas pantallas                                      |
+| `domain/`     | Reglas y cálculos en TypeScript puro, con su test al lado           |
+| `data/`       | Datos fijos: catálogo y posturas de cada ejercicio                  |
+| `index.ts`    | Lo que la feature expone a las demás; solo exporta, no tiene lógica |
 
 Cada feature expone su API pública en `index.ts`. Las decisiones de diseño, el modelo de datos y el plan por fases están en [PLAN.md](./PLAN.md).
 

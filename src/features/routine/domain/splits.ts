@@ -1,5 +1,5 @@
 import type { Pattern } from '@/features/exercises/domain/types'
-import type { DaysPerWeek } from '@/features/profile/profile.schema'
+import type { DaysPerWeek, Emphasis } from '@/features/profile/domain/profile.schema'
 
 export interface DayTemplate {
   title: string
@@ -93,7 +93,7 @@ const LEGS_GLUTES = day(
   'core',
 )
 
-export const SPLITS: Record<DaysPerWeek, DayTemplate[]> = {
+const SPLITS: Record<DaysPerWeek, DayTemplate[]> = {
   2: [FULL_A, FULL_B],
   3: [FULL_A, FULL_B, FULL_C],
   4: [TORSO_A, LEGS_A, TORSO_B, LEGS_B],
@@ -129,6 +129,19 @@ export const SPLITS: Record<DaysPerWeek, DayTemplate[]> = {
     { ...LEGS_B, title: 'Pierna B' },
   ],
 }
+
+/** Con 5 y 6 días el reparto normal carga más el torso: si se prioriza pierna, se da vuelta */
+const LOWER_SPLITS: Partial<Record<DaysPerWeek, DayTemplate[]>> = {
+  5: [LEGS_A, TORSO_A, LEGS_GLUTES, TORSO_B, LEGS_B],
+  6: [LEGS_A, PUSH, LEGS_GLUTES, PULL, LEGS_B, UPPER],
+}
+
+export const splitFor = (days: DaysPerWeek, emphasis: Emphasis): DayTemplate[] =>
+  (emphasis === 'lower' && LOWER_SPLITS[days]) || SPLITS[days]
+
+/** Nombres de los días de la semana para N días de entrenamiento */
+export const describeDays = (days: DaysPerWeek, emphasis: Emphasis) =>
+  splitFor(days, emphasis).map((d) => d.title)
 
 const LOWER: readonly Pattern[] = [
   'squat',

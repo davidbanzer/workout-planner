@@ -1,8 +1,10 @@
 import { useRef, useState } from 'react'
-import { Check, ChevronLeft, Minus, Plus } from 'lucide-react'
+import { ChevronLeft } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { LEVELS, LevelMeter, MuscleMap, type Level, type Muscle } from '@/features/exercises'
 import { cn } from '@/lib/utils'
+import { NumberStepper } from '../components/NumberStepper'
+import { Tile, TileText } from '../components/Tile'
 import {
   DAYS,
   profileSchema,
@@ -11,8 +13,8 @@ import {
   type Goal,
   type Profile,
   type Sex,
-} from './profile.schema'
-import { emphasisLabel, goalLabel } from './labels'
+} from '../domain/profile.schema'
+import { emphasisLabel, goalLabel } from '../labels'
 
 type Draft = Partial<Profile>
 
@@ -20,8 +22,8 @@ interface Props {
   initial?: Profile
   /** Paso inicial (1..n), para editar una respuesta puntual */
   startStep?: number
-  /** Nombres de los días para un número de días: lo provee la feature de rutina */
-  describeDays: (days: DaysPerWeek) => string[]
+  /** Nombres de los días según cuántos son y la zona elegida: lo provee la feature de rutina */
+  describeDays: (days: DaysPerWeek, emphasis: Emphasis) => string[]
   submitLabel: string
   onDone: (profile: Profile) => void
   /** Editar solo `startStep`: sin avance automático, guarda desde ese paso y "atrás" cancela */
@@ -36,7 +38,7 @@ const LEVEL_TEXT: Record<Level, [string, string]> = {
 }
 
 const GOAL_TEXT: Record<Goal, string> = {
-  hypertrophy: 'De 8 a 12 repeticiones y descansos de 1 a 2 minutos',
+  hypertrophy: 'De 6 a 12 repeticiones y descansos de 1 a 2 minutos',
   strength: 'Pocas repeticiones con más peso y descansos largos',
   fat_loss: 'Más repeticiones, descansos cortos y cardio al final',
   endurance: 'Muchas repeticiones con poco descanso',
@@ -71,7 +73,14 @@ export function ProfileWizard({
 }: Props) {
   const [draft, setDraft] = useState<Draft>(initial ?? { heightCm: 170, weightKg: 70 })
   const [step, setStep] = useState(startStep)
+  const [back, setBack] = useState(false)
   const advanceTimer = useRef<number>(undefined)
+
+  function go(to: number) {
+    setBack(to < step)
+    setStep(to)
+    window.scrollTo(0, 0)
+  }
 
   const set = (patch: Draft) => setDraft((d) => ({ ...d, ...patch }))
   // Elegir una opción avanza solo: la pausa deja ver qué se marcó
@@ -82,10 +91,30 @@ export function ProfileWizard({
     advanceTimer.current = window.setTimeout(() => next({ ...draft, ...patch }), 220)
   }
 
+  // Se ve al elegir los días y también al elegir la zona, que puede cambiar el reparto
+  const weekPreview = draft.daysPerWeek && (
+    <div className="mt-6" aria-live="polite">
+      <p className="text-sm text-muted-foreground">Así se reparte tu semana</p>
+      <ol className="mt-3 flex flex-wrap gap-2">
+        {describeDays(draft.daysPerWeek, draft.emphasis ?? 'balanced').map((title, i) => (
+          <li
+            key={`${i}-${title}`}
+            className="flex items-center gap-2 rounded-full bg-card py-1.5 pr-3.5 pl-1.5 text-sm font-medium"
+          >
+            <span className="grid size-6 place-items-center rounded-full bg-secondary text-xs tabular-nums">
+              {i + 1}
+            </span>
+            {title}
+          </li>
+        ))}
+      </ol>
+    </div>
+  )
+
   const steps = [
     {
       title: '¿Eres hombre o mujer?',
-      hint: 'Lo usamos para sugerirte qué zona priorizar. La rutina es igual de completa para ambos.',
+      hint: 'Ajusta los descansos y los ejercicios complementarios, y nos ayuda a sugerirte qué zona priorizar.',
       valid: draft.sex !== undefined,
       body: (
         <div className="grid grid-cols-2 gap-3">
@@ -139,6 +168,7 @@ export function ProfileWizard({
     },
     {
       title: '¿Cuánta experiencia tienes?',
+      hint: 'Define cuántos ejercicios y series haces, con cuántas repeticiones y con qué equipo.',
       valid: draft.level !== undefined,
       body: (
         <div className="space-y-3">
@@ -182,30 +212,13 @@ export function ProfileWizard({
               </Tile>
             ))}
           </div>
-          {draft.daysPerWeek && (
-            <div className="mt-6" aria-live="polite">
-              <p className="text-sm text-muted-foreground">Así se reparte tu semana</p>
-              <ol className="mt-3 flex flex-wrap gap-2">
-                {describeDays(draft.daysPerWeek).map((title, i) => (
-                  <li
-                    key={`${i}-${title}`}
-                    className="flex items-center gap-2 rounded-full bg-card py-1.5 pr-3.5 pl-1.5 text-sm font-medium"
-                  >
-                    <span className="grid size-6 place-items-center rounded-full bg-secondary text-xs tabular-nums">
-                      {i + 1}
-                    </span>
-                    {title}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          )}
+          {weekPreview}
         </div>
       ),
     },
     {
       title: '¿Quieres priorizar alguna zona?',
-      hint: 'Sumamos ejercicios de esa zona sin dejar de entrenar el resto.',
+      hint: 'Suma ejercicios y series a esa zona. El resto baja un poco, sin dejar de entrenarse.',
       valid: draft.emphasis !== undefined,
       body: (
         <div className="space-y-3">
@@ -224,6 +237,7 @@ export function ProfileWizard({
               </Tile>
             )
           })}
+          {weekPreview}
         </div>
       ),
     },
@@ -234,19 +248,19 @@ export function ProfileWizard({
   const isLast = single || step === total
 
   function next(d: Draft = draft) {
-    if (!isLast) return setStep(step + 1)
+    if (!isLast) return go(step + 1)
     const parsed = profileSchema.safeParse(d)
     if (parsed.success) onDone(parsed.data)
   }
 
   return (
-    <div className="flex min-h-[calc(100dvh-8rem)] flex-col">
-      <div className="flex items-center gap-3 pt-2">
+    <div className="mx-auto flex min-h-(--page-h) max-w-lg flex-col">
+      <div className="flex items-center gap-3">
         <Button
           variant="ghost"
           size="icon"
           className="size-11 shrink-0 rounded-full"
-          onClick={() => (single ? onCancel?.() : setStep(step - 1))}
+          onClick={() => (single ? onCancel?.() : go(step - 1))}
           disabled={!single && step === 1}
           aria-label={single ? 'Cancelar' : 'Paso anterior'}
         >
@@ -275,116 +289,27 @@ export function ProfileWizard({
 
       <section
         key={step}
-        className="mt-8 flex-1 animate-in duration-300 fade-in slide-in-from-right-4"
+        className={cn(
+          'mt-6 flex-1 animate-in duration-300 ease-out fade-in',
+          back ? 'slide-in-from-left-8' : 'slide-in-from-right-8',
+        )}
       >
         <h1 className="text-[2.5rem] font-display text-balance">{current.title}</h1>
         {current.hint && <p className="mt-3 text-muted-foreground">{current.hint}</p>}
-        <div className="mt-8">{current.body}</div>
+        <div className="mt-6">{current.body}</div>
       </section>
 
-      <Button
-        size="lg"
-        className="mt-8 h-14 w-full rounded-2xl text-base font-semibold"
-        disabled={!current.valid}
-        onClick={() => next()}
-      >
-        {isLast ? submitLabel : 'Siguiente'}
-      </Button>
-    </div>
-  )
-}
-
-function Tile({
-  selected,
-  className,
-  children,
-  ...props
-}: React.ComponentProps<'button'> & { selected: boolean }) {
-  return (
-    <button
-      type="button"
-      aria-pressed={selected}
-      className={cn(
-        'relative flex w-full gap-4 rounded-2xl border-2 bg-card p-4 text-left transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background',
-        selected ? 'border-primary bg-primary/10' : 'border-transparent',
-        className,
-      )}
-      {...props}
-    >
-      {children}
-      {selected && (
-        <Check
-          className="absolute top-2 right-2 size-4 rounded-full bg-primary p-0.5 text-primary-foreground"
-          aria-hidden
-        />
-      )}
-    </button>
-  )
-}
-
-function TileText({ title, text }: { title: string; text: string }) {
-  return (
-    <span className="flex-1">
-      <span className="block text-lg font-semibold">{title}</span>
-      <span className="mt-0.5 block text-sm text-muted-foreground">{text}</span>
-    </span>
-  )
-}
-
-function NumberStepper({
-  label,
-  unit,
-  value,
-  min,
-  max,
-  onChange,
-}: {
-  label: string
-  unit: string
-  value?: number
-  min: number
-  max: number
-  onChange: (v: number) => void
-}) {
-  const clamp = (v: number) => Math.min(max, Math.max(min, v))
-  const id = `num-${label}`
-  return (
-    <div className="flex items-center gap-3 rounded-2xl bg-card p-4">
-      <label htmlFor={id} className="flex-1 text-lg font-semibold">
-        {label}
-      </label>
-      <Button
-        variant="secondary"
-        size="icon"
-        className="size-11 rounded-full"
-        onClick={() => onChange(clamp((value ?? min) - 1))}
-        aria-label={`Restar 1 ${unit}`}
-      >
-        <Minus />
-      </Button>
-      <span className="flex items-baseline gap-1">
-        <input
-          id={id}
-          inputMode="numeric"
-          value={value ?? ''}
-          onChange={(e) => {
-            const n = Number(e.target.value.replace(/\D/g, ''))
-            onChange(Number.isFinite(n) ? n : min)
-          }}
-          onBlur={() => value !== undefined && onChange(clamp(value))}
-          className="w-16 bg-transparent text-center text-4xl font-display tabular-nums outline-none focus-visible:text-primary"
-        />
-        <span className="text-sm text-muted-foreground">{unit}</span>
-      </span>
-      <Button
-        variant="secondary"
-        size="icon"
-        className="size-11 rounded-full"
-        onClick={() => onChange(clamp((value ?? min) + 1))}
-        aria-label={`Sumar 1 ${unit}`}
-      >
-        <Plus />
-      </Button>
+      {/* Siempre a la vista, aunque las opciones no entren en pantallas bajas */}
+      <div className="sticky bottom-(--nav-h) z-10 -mx-4 mt-3 -mb-3 bg-background/90 px-4 py-3 backdrop-blur">
+        <Button
+          size="lg"
+          className="h-14 w-full rounded-2xl text-base font-semibold"
+          disabled={!current.valid}
+          onClick={() => next()}
+        >
+          {isLast ? submitLabel : 'Siguiente'}
+        </Button>
+      </div>
     </div>
   )
 }

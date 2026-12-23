@@ -1,5 +1,5 @@
 import type { Level } from '@/features/exercises/domain/types'
-import type { Goal } from '@/features/profile/profile.schema'
+import type { Goal, Sex } from '@/features/profile/domain/profile.schema'
 
 export interface SetScheme {
   sets: number
@@ -7,57 +7,70 @@ export interface SetScheme {
   restSec: number
 }
 
-interface GoalRow {
-  compound: SetScheme
-  isolation: SetScheme
-  /** Reps de core isométrico (planchas) */
-  plankReps: string
-}
+const s = (sets: number, reps: string, restSec: number): SetScheme => ({ sets, reps, restSec })
 
-const GOAL_ROWS: Record<Goal, GoalRow> = {
+/**
+ * Series, repeticiones y descanso según objetivo y nivel: [compuestos, aislados].
+ * Principiante: menos series y más repeticiones, para aprender la técnica con cargas moderadas.
+ * Avanzado: más series y, en fuerza e hipertrofia, menos repeticiones con más peso.
+ */
+const SCHEMES: Record<Goal, Record<Level, [SetScheme, SetScheme]>> = {
   strength: {
-    compound: { sets: 5, reps: '3–5', restSec: 180 },
-    isolation: { sets: 3, reps: '8–10', restSec: 90 },
-    plankReps: '30 s',
+    beginner: [s(3, '5–8', 120), s(2, '10–12', 60)],
+    intermediate: [s(5, '3–5', 180), s(3, '8–10', 90)],
+    advanced: [s(5, '2–4', 180), s(3, '6–8', 90)],
   },
   hypertrophy: {
-    compound: { sets: 4, reps: '8–12', restSec: 90 },
-    isolation: { sets: 3, reps: '10–15', restSec: 60 },
-    plankReps: '30 s',
+    beginner: [s(3, '10–12', 75), s(2, '12–15', 60)],
+    intermediate: [s(4, '8–12', 90), s(3, '10–15', 60)],
+    advanced: [s(5, '6–10', 120), s(4, '10–12', 60)],
   },
   fat_loss: {
-    compound: { sets: 3, reps: '12–15', restSec: 45 },
-    isolation: { sets: 3, reps: '15–20', restSec: 30 },
-    plankReps: '40 s',
+    beginner: [s(3, '12–15', 60), s(2, '12–15', 45)],
+    intermediate: [s(3, '12–15', 45), s(3, '15–20', 30)],
+    advanced: [s(4, '10–15', 45), s(4, '15–20', 30)],
   },
   endurance: {
-    compound: { sets: 3, reps: '15–20', restSec: 30 },
-    isolation: { sets: 2, reps: '20–25', restSec: 30 },
-    plankReps: '45 s',
+    beginner: [s(2, '12–15', 45), s(2, '15–20', 45)],
+    intermediate: [s(3, '15–20', 30), s(2, '20–25', 30)],
+    advanced: [s(4, '15–20', 30), s(3, '20–25', 30)],
   },
 }
+
+/** Reps de core isométrico (planchas) */
+const PLANK: Record<Goal, string> = {
+  strength: '30 s',
+  hypertrophy: '30 s',
+  fat_loss: '40 s',
+  endurance: '45 s',
+}
+const MAX_SETS: Record<Level, number> = { beginner: 3, intermediate: 5, advanced: 5 }
 
 interface SchemeInput {
   goal: Goal
   level: Level
+  sex: Sex
   isCompound: boolean
   isCore: boolean
+  /** true si es de la zona elegida, false si es de la otra, undefined si no hay zona que priorizar */
+  priority?: boolean
   exerciseName: string
 }
 
-export function schemeFor({
-  goal,
-  level,
-  isCompound,
-  isCore,
-  exerciseName,
-}: SchemeInput): SetScheme {
-  const row = GOAL_ROWS[goal]
-  const base = isCompound ? row.compound : row.isolation
-  const scheme = { ...base }
-  if (isCore) scheme.reps = exerciseName.includes('Plancha') ? row.plankReps : '12–15'
-  if (level === 'beginner')
-    scheme.sets = Math.min(scheme.sets, goal === 'strength' && isCompound ? 4 : 3)
+export function schemeFor(i: SchemeInput): SetScheme {
+  const scheme = { ...SCHEMES[i.goal][i.level][i.isCompound ? 0 : 1] }
+  if (i.isCore) {
+    scheme.reps = i.exerciseName.includes('Plancha') ? PLANK[i.goal] : '12–15'
+    scheme.sets = Math.min(scheme.sets, 3)
+  } else if (i.priority === true) {
+    scheme.sets = Math.min(MAX_SETS[i.level], scheme.sets + 1)
+  } else if (i.priority === false) {
+    // La otra zona baja a mantenimiento: nunca menos de 3 series en compuestos ni 2 en aislados
+    scheme.sets = Math.max(Math.min(scheme.sets, i.isCompound ? 3 : 2), scheme.sets - 1)
+  }
+  // En promedio las mujeres se recuperan antes entre series: ~20% menos de descanso, en pasos de 15 s
+  if (i.sex === 'female')
+    scheme.restSec = Math.max(30, Math.round((scheme.restSec * 0.8) / 15) * 15)
   return scheme
 }
 

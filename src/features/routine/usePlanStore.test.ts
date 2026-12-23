@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest'
-import type { Profile } from '@/features/profile/profile.schema'
+import type { Profile } from '@/features/profile/domain/profile.schema'
 import { usePlanStore } from './usePlanStore'
 
 const profile: Profile = {

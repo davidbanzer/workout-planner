@@ -1,7 +1,14 @@
 import { describe, expect, it } from 'vitest'
 import { catalog } from '@/features/exercises/data/catalog'
 import { LEVELS } from '@/features/exercises/domain/types'
-import { DAYS, EMPHASES, GOALS, SEXES, type Profile } from '@/features/profile/profile.schema'
+import {
+  DAYS,
+  EMPHASES,
+  GOALS,
+  SEXES,
+  type Profile,
+} from '@/features/profile/domain/profile.schema'
+import { summarizeDay } from './daySummary'
 import { generateWeek } from './generateWeek'
 
 const byId = new Map(catalog.map((e) => [e.id, e]))
@@ -29,8 +36,11 @@ describe('generateWeek invariants', () => {
               const week = generateWeek(p, catalog, 1)
               expect(week.days).toHaveLength(daysPerWeek)
               for (const day of week.days) {
+                expect(summarizeDay(day, (id) => byId.get(id)).minutes).toBeLessThanOrEqual(100)
                 expect(day.items.length).toBeGreaterThanOrEqual(4)
-                expect(day.items.length).toBeLessThanOrEqual(level === 'beginner' ? 6 : 7)
+                expect(day.items.length).toBeLessThanOrEqual(
+                  { beginner: 6, intermediate: 7, advanced: 8 }[level],
+                )
                 const ids = day.items.map((i) => i.exerciseId)
                 expect(new Set(ids).size).toBe(ids.length)
                 const firstCore = day.items.findIndex(
@@ -102,5 +112,56 @@ describe('generateWeek behaviour', () => {
     const a = days.find((d) => d.title === 'Torso A')!.items.map((i) => i.exerciseId)
     const b = days.find((d) => d.title === 'Torso B')!.items.map((i) => i.exerciseId)
     expect(b.filter((id) => !a.includes(id)).length / b.length).toBeGreaterThanOrEqual(0.5)
+  })
+})
+
+describe('cada respuesta del perfil cambia la rutina', () => {
+  const LOWER = ['squat', 'hinge', 'lunge', 'hip_extension', 'knee_extension', 'knee_flexion']
+  const zone = (id: string) => {
+    const p = byId.get(id)!.pattern
+    return p === 'core'
+      ? 'core'
+      : [...LOWER, 'hip_abduction', 'calf'].includes(p)
+        ? 'lower'
+        : 'upper'
+  }
+  const items = (over: Partial<Profile>) =>
+    generateWeek(profile(over), catalog, 1).days.flatMap((d) => d.items)
+  const sets = (over: Partial<Profile>) => items(over).reduce((n, i) => n + i.sets, 0)
+  const lowerShare = (over: Partial<Profile>) => {
+    const by = { lower: 0, upper: 0, core: 0 }
+    for (const i of items(over)) by[zone(i.exerciseId)] += i.sets
+    return by.lower / (by.lower + by.upper)
+  }
+
+  for (const daysPerWeek of DAYS)
+    for (const goal of GOALS) {
+      it(`nivel: más series por semana al avanzar (${daysPerWeek}d ${goal})`, () => {
+        const [b, i, a] = LEVELS.map((level) => sets({ daysPerWeek, goal, level }))
+        expect(b!).toBeLessThan(i!)
+        expect(i!).toBeLessThan(a!)
+      })
+      for (const level of LEVELS)
+        for (const sex of SEXES)
+          it(`zona: mueve el volumen hacia lo elegido (${daysPerWeek}d ${goal} ${level} ${sex})`, () => {
+            const base = { daysPerWeek, goal, level, sex }
+            const balanced = lowerShare({ ...base, emphasis: 'balanced' })
+            expect(lowerShare({ ...base, emphasis: 'lower' })).toBeGreaterThan(balanced + 0.05)
+            expect(lowerShare({ ...base, emphasis: 'upper' })).toBeLessThan(balanced - 0.03)
+          })
+    }
+
+  it('zona: en días de cuerpo completo va primero', () => {
+    for (const emphasis of ['lower', 'upper'] as const)
+      for (const d of generateWeek(profile({ daysPerWeek: 3, emphasis }), catalog, 1).days)
+        expect(zone(d.items[0]!.exerciseId)).toBe(emphasis)
+  })
+
+  it('sexo: descansos y complementarios distintos, sin descansar nunca más que en la otra versión', () => {
+    const base = { daysPerWeek: 3, emphasis: 'balanced' } as const
+    const [m, f] = [items({ ...base, sex: 'male' }), items({ ...base, sex: 'female' })]
+    expect(f.map((i) => i.exerciseId)).not.toEqual(m.map((i) => i.exerciseId))
+    expect(Math.max(...f.map((i) => i.restSec))).toBeLessThan(Math.max(...m.map((i) => i.restSec)))
+    expect(Math.min(...f.map((i) => i.restSec))).toBeGreaterThanOrEqual(30)
   })
 })

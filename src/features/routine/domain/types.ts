@@ -1,4 +1,4 @@
-import type { Profile } from '@/features/profile/profile.schema'
+import type { Profile } from '@/features/profile/domain/profile.schema'
 
 export interface PlannedExercise {
   exerciseId: string

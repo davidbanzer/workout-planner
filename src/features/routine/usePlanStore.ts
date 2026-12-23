@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { catalog } from '@/features/exercises/data/catalog'
-import { profileSchema, type Profile } from '@/features/profile/profile.schema'
+import { profileSchema, type Profile } from '@/features/profile/domain/profile.schema'
 import { generateWeek } from './domain/generateWeek'
 import { toISODate } from './domain/month'
 import type { SessionLog, WeekPlan } from './domain/types'

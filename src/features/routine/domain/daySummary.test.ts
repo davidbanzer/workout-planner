@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Exercise } from '@/features/exercises/domain/types'
-import { summarizeDay } from './daySummary'
+import { nextPending, summarizeDay } from './daySummary'
 
 const ex = (
   id: string,
@@ -50,5 +50,18 @@ describe('summarizeDay', () => {
     expect(
       summarizeDay({ ...day, cardio: { minutes: 15, note: '' } }, (id) => db.get(id)).minutes,
     ).toBe(35)
+  })
+})
+
+describe('nextPending', () => {
+  it('saltea los que ya están hechos y da la vuelta', () => {
+    expect(nextPending([3, 3, 3], [3, 0, 0], 0)).toBe(1)
+    expect(nextPending([3, 3, 3], [3, 3, 0], 0)).toBe(2)
+    expect(nextPending([3, 3, 3], [1, 3, 3], 2)).toBe(0)
+  })
+
+  it('-1 si no queda otro pendiente', () => {
+    expect(nextPending([3, 3], [0, 3], 0)).toBe(-1)
+    expect(nextPending([3], [0], 0)).toBe(-1)
   })
 })

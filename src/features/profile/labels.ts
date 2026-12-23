@@ -1,4 +1,4 @@
-import type { Emphasis, Goal } from './profile.schema'
+import type { Emphasis, Goal } from './domain/profile.schema'
 
 export const goalLabel: Record<Goal, string> = {
   hypertrophy: 'Ganar músculo',

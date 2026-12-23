@@ -11,7 +11,7 @@ export function ExerciseRow({ exercise: e }: { exercise: Exercise }) {
       <Link
         to="/exercise/$id"
         params={{ id: e.id }}
-        className="flex items-center gap-4 py-3 outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="-mx-2 flex items-center gap-4 rounded-2xl px-2 py-3 transition outline-none hover:bg-card focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.98] active:bg-card"
       >
         <div className="w-12 shrink-0 rounded-xl bg-card px-1.5 py-1">
           <MuscleMap
