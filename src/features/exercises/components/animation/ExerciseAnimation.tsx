@@ -1,47 +1,42 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Pause, Play } from 'lucide-react'
+import { Pause, Play, Rotate3d } from 'lucide-react'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import { cn } from '@/lib/utils'
-import { motionFor, VIEWBOX, type ResolvedMotion } from '../../data/motions'
-import { contact, cycle, lerpPose, solve, type Vec } from '../../domain/skeleton'
+import { MOTIONS, type Motion } from '../../data/motions'
+import { body, partsOf } from '../../domain/body'
+import { fit, projector, ring, type Camera } from '../../domain/scene'
+import { cycle, len, lerpPose, solve, sub, type Vec } from '../../domain/skeleton'
 import type { Exercise } from '../../domain/types'
-import { Figure } from './Figure'
+import { Scene } from './Scene'
 
 const PERIOD_MS = 3200
+/** Ancho sobre alto del cuadro, igual para todos los ejercicios */
+const ASPECT = 1.07
+const FLOOR = ring([0, 0, 0], 62, 40).map(([x, y]): Vec => [x, 0, y])
 
-/** Qué segmentos trabajan: los que rodean a una articulación que cambia de ángulo */
-function activeSegments(m: ResolvedMotion): Set<string> {
-  const view = m.view ?? 'side'
-  const [a, b] = [solve(m.a, view), solve(m.b, view)]
-  const moved = (x: number, y: number) => Math.abs(x - y) > 15
-  const out = new Set<string>()
-  if (moved(a.torso, b.torso)) out.add('torso')
-  for (const k of ['arm', 'armB', 'leg', 'legB'] as const) {
-    const [pa, da] = a[k].angles
-    const [pb, db] = b[k].angles
-    if (moved(da - pa, db - pb)) out.add(`${k}.0`).add(`${k}.1`)
-    if (moved(pa - a.torso, pb - b.torso)) out.add(`${k}.0`)
-  }
-  const SEG_KEY = { upper: 'arm.0', fore: 'arm.1', thigh: 'leg.0', shin: 'leg.1' } as const
-  for (const seg of m.focus ?? []) {
-    if (seg === 'torso') out.add('torso')
-    else out.add(SEG_KEY[seg]).add(SEG_KEY[seg].replace('.', 'B.'))
-  }
-  return out
+const poseAt = (m: Motion, t: number) => solve(lerpPose(m.a, m.b, t))
+
+function sceneAt(m: Motion, t: number) {
+  const s = poseAt(m, t)
+  return [...body(s), ...(m.gear?.(s, t) ?? [])]
 }
 
-/** Recorrido del punto de contacto entre las dos poses; undefined si casi no se mueve */
-function travel(m: ResolvedMotion): Vec[] | undefined {
-  const view = m.view ?? 'side'
-  const steps = Array.from({ length: 17 }, (_, i) => solve(lerpPose(m.a, m.b, i / 16), view))
-  return [m.tool.at, 'hip' as const, 'shoulder' as const]
-    .map((at) => steps.map((s) => contact(s, at, false)))
-    .find((p) => Math.hypot(p[16]![0] - p[0]![0], p[16]![1] - p[0]![1]) > 12)
+/** Recorrido de lo que más se mueve: las manos, los pies o la cadera */
+function travel(m: Motion): Vec[][] {
+  const steps = Array.from({ length: 17 }, (_, i) => poseAt(m, i / 16))
+  const reach = (path: Vec[]) => len(sub(path[16]!, path[0]!))
+  const groups = [
+    [steps.map((s) => s.arm.points[2]), steps.map((s) => s.armB.points[2])],
+    [steps.map((s) => s.leg.points[2]), steps.map((s) => s.legB.points[2])],
+    [steps.map((s) => s.hip.origin)],
+  ]
+  const most = (g: Vec[][]) => Math.max(...g.map(reach))
+  return groups.reduce((a, b) => (most(b) > most(a) ? b : a)).filter((p) => reach(p) > 12)
 }
 
 /**
  * Animación de la técnica: figura que va de la posición inicial a la final, con su equipo.
- * `detailed` suma el recorrido del movimiento y el botón de pausa, para la ficha del ejercicio.
+ * `detailed` suma el recorrido, el giro de la vista, la pausa y la leyenda, para la ficha.
  */
 export function ExerciseAnimation({
   exercise,
@@ -52,26 +47,32 @@ export function ExerciseAnimation({
   className?: string
   detailed?: boolean
 }) {
-  const motion = useMemo(() => motionFor(exercise), [exercise])
-  const active = useMemo(() => (motion ? activeSegments(motion) : new Set<string>()), [motion])
-  const path = useMemo(() => (motion && detailed ? travel(motion) : undefined), [motion, detailed])
+  const motion = MOTIONS[exercise.id]
   const reduced = useReducedMotion()
   const [choice, setChoice] = useState<boolean>()
   const playing = choice ?? !reduced
   const ref = useRef<SVGSVGElement>(null)
   const elapsed = useRef(0)
   const [t, setT] = useState(0)
+  const [turn, setTurn] = useState(0)
+  const spin = useRef(0)
+  const grab = useRef({ x: 0, turn: 0 })
 
   useEffect(() => {
     const el = ref.current
     if (!el || !playing || !motion) return
     let frame = 0
     let last = 0
+    let painted = 0
     const tick = (now: number) => {
       // Acumula solo el tiempo en movimiento: al pausar o salir de pantalla sigue desde donde quedó
       if (last) elapsed.current += now - last
       last = now
-      setT(cycle(elapsed.current / PERIOD_MS))
+      // Las miniaturas van a la mitad de cuadros: hay varias a la vez
+      if (detailed || now - painted > 30) {
+        painted = now
+        setT(cycle(elapsed.current / PERIOD_MS))
+      }
       frame = requestAnimationFrame(tick)
     }
     // Solo anima lo que está en pantalla
@@ -85,76 +86,159 @@ export function ExerciseAnimation({
       io.disconnect()
       cancelAnimationFrame(frame)
     }
-  }, [motion, playing])
+  }, [motion, playing, detailed])
+  useEffect(() => () => cancelAnimationFrame(spin.current), [])
 
-  if (!motion) return null
-  const view = motion.view ?? 'side'
-  const viewBox = motion.viewBox ?? VIEWBOX
-  const [vx, , vw, vh] = viewBox.split(' ').map(Number) as [number, number, number, number]
-  const figure = { motion, active }
+  const still = useMemo(
+    () =>
+      motion && {
+        frames: [0, 0.5, 1].flatMap((k) => sceneAt(motion, k)),
+        paths: detailed ? travel(motion) : [],
+        primary: partsOf(exercise.primaryMuscles),
+        secondary: partsOf(exercise.secondaryMuscles),
+      },
+    [motion, detailed, exercise],
+  )
+  const view = useMemo(() => {
+    if (!motion || !still) return
+    const camera: Camera = { ...motion.camera, yaw: motion.camera.yaw + turn }
+    const project = projector(camera)
+    const points = (path: Vec[]) => path.map((p) => project(p).slice(0, 2).join()).join(' ')
+    return {
+      camera,
+      box: fit(still.frames, camera, ASPECT).join(' '),
+      floor: points(FLOOR),
+      paths: still.paths.map(points),
+    }
+  }, [motion, still, turn])
 
-  return (
+  if (!motion || !still || !view) return null
+  const { primary, secondary } = still
+  const scene = (at: number) => (
+    <Scene
+      prims={sceneAt(motion, at)}
+      camera={view.camera}
+      primary={primary}
+      secondary={secondary}
+      effort={at}
+    />
+  )
+
+  const rotate = () => {
+    cancelAnimationFrame(spin.current)
+    if (reduced) return setTurn(turn - 45)
+    const start = performance.now()
+    const step = (now: number) => {
+      const k = Math.min(1, Math.max(0, now - start) / 450)
+      setTurn(turn - 45 * (1 - (1 - k) ** 3))
+      if (k < 1) spin.current = requestAnimationFrame(step)
+    }
+    spin.current = requestAnimationFrame(step)
+  }
+
+  const stage = (
     <div
-      className={cn('relative overflow-hidden [--surface:var(--card)]', className)}
+      className={cn('overflow-hidden [--surface:var(--card)]', className)}
       style={{ viewTransitionName: `ej-${exercise.id}` }}
     >
       <svg
         ref={ref}
-        viewBox={viewBox}
+        viewBox={view.box}
         role="img"
         aria-label={`Cómo se mueve: ${exercise.name}`}
         // Proporción explícita por Safari, igual que en MuscleMap
-        style={{ aspectRatio: `${vw} / ${vh}` }}
-        className="block h-auto max-h-[inherit] w-full overflow-visible"
+        style={{ aspectRatio: ASPECT }}
+        className={cn(
+          'block h-auto max-h-[inherit] w-full overflow-visible',
+          detailed && 'cursor-grab touch-pan-y active:cursor-grabbing',
+        )}
         strokeLinecap="round"
         strokeLinejoin="round"
         fill="none"
+        onPointerDown={(ev) => {
+          if (!detailed) return
+          cancelAnimationFrame(spin.current)
+          grab.current = { x: ev.clientX, turn }
+          ev.currentTarget.setPointerCapture(ev.pointerId)
+        }}
+        onPointerMove={(ev) => {
+          if (ev.currentTarget.hasPointerCapture(ev.pointerId))
+            setTurn(grab.current.turn - (ev.clientX - grab.current.x) * 0.6)
+        }}
+        // El gesto resultó ser desplazar la página: vuelve a como estaba
+        onPointerCancel={() => setTurn(grab.current.turn)}
       >
-        {/* El piso sigue más allá del cuadro: llega a los bordes de la tarjeta aunque sea más ancha */}
-        <line
-          x1={vx - vw}
-          x2={vx + 2 * vw}
-          y1={143}
-          y2={143}
-          className="stroke-border"
-          strokeWidth={2}
-        />
-        {motion.props?.map((d) => (
-          <path key={d} d={d} className="stroke-border" strokeWidth={4} />
-        ))}
-        {path && (
+        <polygon points={view.floor} className="fill-foreground/5" />
+        {view.paths.map((points, i) => (
           <polyline
-            points={path.join(' ')}
-            className="stroke-primary/50"
+            key={i}
+            points={points}
+            className="stroke-primary/70"
             strokeWidth={1.6}
             strokeDasharray="0.1 4"
           />
-        )}
+        ))}
         {!playing && t === 0 ? (
           <>
-            <g opacity={0.3}>
-              <Figure s={solve(motion.a, view)} effort={0} {...figure} />
-            </g>
-            <Figure s={solve(motion.b, view)} effort={1} {...figure} />
+            <g opacity={0.3}>{scene(0)}</g>
+            {scene(1)}
           </>
         ) : (
-          <Figure s={solve(lerpPose(motion.a, motion.b, t), view)} effort={t} {...figure} />
+          scene(t)
         )}
       </svg>
-      {detailed && (
-        <button
-          type="button"
-          onClick={() => setChoice(!playing)}
-          aria-label={playing ? 'Pausar animación' : 'Reproducir animación'}
-          className="absolute top-2 right-2 grid size-11 place-items-center rounded-full bg-secondary text-secondary-foreground transition-transform outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-90"
-        >
-          {playing ? (
-            <Pause className="size-5" aria-hidden />
-          ) : (
-            <Play className="size-5" aria-hidden />
-          )}
-        </button>
-      )}
     </div>
+  )
+  if (!detailed) return stage
+
+  return (
+    <figure className="self-start">
+      {stage}
+      <figcaption className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+        <div className="min-w-0 flex-1 space-y-0.5">
+          <Key dot="bg-primary">Lo que trabaja</Key>
+          {still.frames.some((p) => p.tone === 'touch') && (
+            <Key dot="bg-highlight">Dónde agarras o te apoyas</Key>
+          )}
+          <p>Arrastra la figura para girarla</p>
+        </div>
+        <StageButton label="Girar la vista" icon={Rotate3d} onClick={rotate} />
+        <StageButton
+          label={playing ? 'Pausar animación' : 'Reproducir animación'}
+          icon={playing ? Pause : Play}
+          onClick={() => setChoice(!playing)}
+        />
+      </figcaption>
+    </figure>
+  )
+}
+
+function StageButton({
+  label,
+  icon: Icon,
+  onClick,
+}: {
+  label: string
+  icon: typeof Pause
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={label}
+      className="grid size-11 shrink-0 place-items-center rounded-full bg-secondary text-secondary-foreground transition-transform outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-90"
+    >
+      <Icon className="size-5" aria-hidden />
+    </button>
+  )
+}
+
+function Key({ dot, children }: { dot: string; children: string }) {
+  return (
+    <p className="flex items-center gap-2">
+      <span className={cn('size-2.5 shrink-0 rounded-full', dot)} aria-hidden />
+      {children}
+    </p>
   )
 }

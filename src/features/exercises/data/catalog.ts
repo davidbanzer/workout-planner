@@ -1,5 +1,7 @@
 import type { Exercise } from '../domain/types'
 
+const PIN = 'Pon el pasador en un peso que puedas controlar de principio a fin'
+
 export const catalog: readonly Exercise[] = [
   {
     id: 'prensa-de-piernas',
@@ -14,6 +16,11 @@ export const catalog: readonly Exercise[] = [
       'Baja hasta unos 90° de rodilla sin despegar la pelvis',
       'Empuja con todo el pie sin bloquear las rodillas',
     ],
+    setup: [
+      'Carga los discos y siéntate con la cadera al fondo del asiento',
+      'Pon los pies en la plataforma, a media altura y al ancho de los hombros',
+      'Empuja y gira los seguros para soltarla; ciérralos antes de salir',
+    ],
   },
   {
     id: 'sentadilla-hack-en-maquina',
@@ -27,6 +34,11 @@ export const catalog: readonly Exercise[] = [
       'Apoya espalda y hombros contra el respaldo',
       'Baja controlando con las rodillas alineadas a los pies',
       'Empuja con los talones hasta casi estirar las piernas',
+    ],
+    setup: [
+      'Carga la misma cantidad de discos en cada lado',
+      'Mete los hombros bajo las almohadillas y pon los pies al centro de la plataforma',
+      'Estira las piernas para soltar el seguro y vuelve a ponerlo al terminar',
     ],
   },
   {
@@ -112,6 +124,11 @@ export const catalog: readonly Exercise[] = [
       'Lleva la cadera atrás con la espalda recta y rodillas semiflexas',
       'Empuja la cadera al frente y aprieta los glúteos',
     ],
+    setup: [
+      'Baja la polea al punto más bajo y engancha la cuerda',
+      PIN,
+      'De espaldas a la máquina, pasa la cuerda entre las piernas y avanza dos pasos',
+    ],
   },
   {
     id: 'zancadas-con-mancuernas',
@@ -139,6 +156,11 @@ export const catalog: readonly Exercise[] = [
       'Coloca la barra en la espalda alta y da un paso atrás',
       'Baja la rodilla trasera cerca del suelo con el torso firme',
       'Empuja con el pie delantero para volver',
+    ],
+    setup: [
+      'Pon la barra a la altura de tus hombros y carga los discos de cada lado',
+      'Coloca los topes un poco por debajo del punto más bajo del recorrido',
+      'Métete debajo y gira la barra para soltar los ganchos; gírala al revés para dejarla',
     ],
   },
   {
@@ -192,9 +214,14 @@ export const catalog: readonly Exercise[] = [
     equipment: 'machine',
     minLevel: 'beginner',
     cues: [
-      'Ajusta el cinturón sobre la cadera y apoya la espalda alta',
+      'Apoya la espalda alta y acerca un poco el mentón al pecho',
       'Empuja con los talones hasta extender la cadera',
       'Mantén un segundo arriba y baja sin soltar la tensión',
+    ],
+    setup: [
+      'Carga los discos y siéntate con la espalda alta en el borde del respaldo',
+      'Baja la almohadilla o el cinturón hasta que apoye sobre la cadera',
+      'Pon los pies de modo que, arriba, las rodillas queden a 90°',
     ],
   },
   {
@@ -220,9 +247,14 @@ export const catalog: readonly Exercise[] = [
     equipment: 'cable',
     minLevel: 'beginner',
     cues: [
-      'Ata la tobillera y apóyate en la máquina con el torso firme',
+      'Inclina un poco el torso y mantén el abdomen firme',
       'Lleva la pierna atrás sin arquear la zona lumbar',
       'Vuelve lento sin soltar la tensión del cable',
+    ],
+    setup: [
+      'Baja la polea al punto más bajo y engancha la tobillera',
+      PIN,
+      'Ponte de frente a la máquina y agárrate del marco',
     ],
   },
   {
@@ -234,9 +266,14 @@ export const catalog: readonly Exercise[] = [
     equipment: 'machine',
     minLevel: 'beginner',
     cues: [
-      'Ajusta el respaldo y el rodillo sobre los tobillos',
+      'Apoya la espalda y agarra las manijas del asiento',
       'Estira las piernas hasta casi bloquear las rodillas',
       'Baja despacio sin dejar caer el peso',
+    ],
+    setup: [
+      'Ajusta el respaldo para que las rodillas queden alineadas con el eje de la máquina',
+      'Mueve el rodillo hasta que apoye sobre los tobillos, no sobre los pies',
+      PIN,
     ],
   },
   {
@@ -248,9 +285,14 @@ export const catalog: readonly Exercise[] = [
     equipment: 'cable',
     minLevel: 'beginner',
     cues: [
-      'Ata la tobillera y siéntate con la polea detrás de la pierna',
+      'Siéntate derecho y sujétate del banco',
       'Estira la rodilla hasta casi bloquearla',
       'Vuelve lento manteniendo la tensión',
+    ],
+    setup: [
+      'Baja la polea al punto más bajo y pon un banco de espaldas a ella',
+      'Engancha la tobillera y siéntate con el cable por debajo del banco',
+      PIN,
     ],
   },
   {
@@ -276,9 +318,14 @@ export const catalog: readonly Exercise[] = [
     equipment: 'machine',
     minLevel: 'beginner',
     cues: [
-      'Ajusta el respaldo y el rodillo sobre los tobillos',
+      'Apoya toda la espalda y sujétate del asiento',
       'Flexiona las rodillas llevando los talones hacia los glúteos',
       'Vuelve despacio hasta estirar sin soltar la carga',
+    ],
+    setup: [
+      'Ajusta el respaldo para que las rodillas queden alineadas con el eje de la máquina',
+      'Pon el rodillo detrás de los tobillos y baja la almohadilla sobre los muslos',
+      PIN,
     ],
   },
   {
@@ -290,9 +337,14 @@ export const catalog: readonly Exercise[] = [
     equipment: 'machine',
     minLevel: 'beginner',
     cues: [
-      'Acuéstate boca abajo con el rodillo sobre los tobillos',
+      'Boca abajo, sujeta las manijas y pega la cadera al banco',
       'Flexiona las rodillas sin levantar la cadera del banco',
       'Baja controlando durante unos tres segundos',
+    ],
+    setup: [
+      'Acuéstate con las rodillas justo fuera del banco, alineadas con el eje',
+      'Mueve el rodillo hasta que apoye justo por encima de los talones',
+      PIN,
     ],
   },
   {
@@ -322,6 +374,11 @@ export const catalog: readonly Exercise[] = [
       'Abre las piernas sin despegar la pelvis del asiento',
       'Vuelve despacio sin dejar que las pesas choquen',
     ],
+    setup: [
+      'Siéntate con las almohadillas por fuera de las rodillas',
+      'Usa la palanca de apertura para empezar con las piernas casi juntas',
+      PIN,
+    ],
   },
   {
     id: 'abduccion-de-cadera-en-polea',
@@ -332,9 +389,14 @@ export const catalog: readonly Exercise[] = [
     equipment: 'cable',
     minLevel: 'beginner',
     cues: [
-      'Ata la tobillera en la pierna lejana a la polea y sujétate',
+      'Sujétate de la máquina y mantén el torso derecho',
       'Lleva la pierna hacia afuera con el torso quieto',
       'Vuelve lento sin balancear el cuerpo',
+    ],
+    setup: [
+      'Baja la polea al punto más bajo y engancha la tobillera',
+      'Ponte de lado, con la pierna que trabaja lejos de la máquina',
+      PIN,
     ],
   },
   {
@@ -364,6 +426,11 @@ export const catalog: readonly Exercise[] = [
       'Sube lo más alto posible sobre las puntas',
       'Baja hasta estirar el talón y vuelve sin rebotar',
     ],
+    setup: [
+      'Ajusta la altura para entrar bajo las almohadillas con las rodillas flexionadas',
+      'Pon solo las puntas en la plataforma, con los talones en el aire',
+      PIN,
+    ],
   },
   {
     id: 'elevacion-de-talones-sentado-en-maquina',
@@ -374,9 +441,14 @@ export const catalog: readonly Exercise[] = [
     equipment: 'machine',
     minLevel: 'beginner',
     cues: [
-      'Ajusta la almohadilla sobre los muslos y apoya la punta',
+      'Siéntate derecho y deja caer los talones',
       'Sube lo más alto posible sobre las puntas',
       'Baja despacio hasta estirar bien la pantorrilla',
+    ],
+    setup: [
+      'Carga los discos y siéntate con las puntas en la plataforma',
+      'Baja la almohadilla hasta que apoye en los muslos, cerca de las rodillas',
+      'Sube los talones para soltar el seguro y vuelve a ponerlo al terminar',
     ],
   },
   {
@@ -430,9 +502,14 @@ export const catalog: readonly Exercise[] = [
     equipment: 'machine',
     minLevel: 'beginner',
     cues: [
-      'Ajusta el asiento con las asas a la altura del pecho',
+      'Apoya la espalda y junta los omóplatos antes de empujar',
       'Empuja sin bloquear los codos y con los hombros atrás',
       'Vuelve despacio sin dejar caer el peso',
+    ],
+    setup: [
+      'Sube o baja el asiento hasta que las asas queden a la altura del pecho',
+      'Si hay pedal, písalo para acercar las asas y empezar sin forzar los hombros',
+      PIN,
     ],
   },
   {
@@ -472,9 +549,14 @@ export const catalog: readonly Exercise[] = [
     equipment: 'machine',
     minLevel: 'beginner',
     cues: [
-      'Ajusta el asiento con las asas a la altura de los hombros',
+      'Apoya la espalda y pon los codos debajo de las manos',
       'Empuja hacia arriba sin bloquear los codos',
       'Baja despacio manteniendo la espalda apoyada',
+    ],
+    setup: [
+      'Sube o baja el asiento hasta que las asas queden a la altura de los hombros',
+      'Apoya toda la espalda en el respaldo y los pies en el piso',
+      PIN,
     ],
   },
   {
@@ -500,9 +582,14 @@ export const catalog: readonly Exercise[] = [
     equipment: 'machine',
     minLevel: 'beginner',
     cues: [
-      'Ajusta el asiento con las asas a la altura del pecho',
+      'Apoya la espalda y agarra las asas con el pecho abierto',
       'Junta los brazos al frente con los codos ligeramente flexionados',
       'Vuelve despacio hasta sentir el estiramiento del pecho',
+    ],
+    setup: [
+      'Ajusta el asiento para que las manos queden a la altura del pecho',
+      'Regula los brazos de la máquina para empezar sin forzar los hombros hacia atrás',
+      PIN,
     ],
   },
   {
@@ -517,6 +604,11 @@ export const catalog: readonly Exercise[] = [
       'Ponte al centro con un pie adelantado y los codos semiflexos',
       'Junta las manos al frente en un arco amplio',
       'Vuelve lento hasta abrir el pecho sin soltar la tensión',
+    ],
+    setup: [
+      'Sube las dos poleas por encima de la cabeza y engancha un asa en cada una',
+      'Pon el pasador en el mismo peso en los dos lados',
+      'Toma un asa, luego la otra, y da un paso al frente desde el centro',
     ],
   },
   {
@@ -546,6 +638,11 @@ export const catalog: readonly Exercise[] = [
       'Tira de los codos hacia atrás juntando los omóplatos',
       'Vuelve despacio estirando los brazos sin encorvarte',
     ],
+    setup: [
+      'Ajusta el asiento para que las asas queden a la altura del pecho',
+      'Mueve la almohadilla: con los brazos estirados debes alcanzar justo las asas',
+      PIN,
+    ],
   },
   {
     id: 'remo-en-polea-baja',
@@ -559,6 +656,11 @@ export const catalog: readonly Exercise[] = [
       'Siéntate con las rodillas flexionadas y la espalda recta',
       'Tira del agarre hacia el abdomen juntando los omóplatos',
       'Vuelve despacio sin encorvar la espalda',
+    ],
+    setup: [
+      'Engancha el agarre en V en la polea baja',
+      PIN,
+      'Pon los pies en las plataformas, toma el agarre y empuja con las piernas hacia atrás',
     ],
   },
   {
@@ -598,9 +700,14 @@ export const catalog: readonly Exercise[] = [
     equipment: 'cable',
     minLevel: 'beginner',
     cues: [
-      'Ajusta la polea a la altura de la cara y agarra la cuerda',
+      'Brazos estirados al frente, a la altura de la cara',
       'Tira hacia la frente abriendo los codos a los lados',
       'Vuelve lento sin encorvar los hombros',
+    ],
+    setup: [
+      'Sube la polea a la altura de la cara y engancha la cuerda',
+      PIN,
+      'Agarra las puntas y da un paso atrás hasta que el cable quede tenso',
     ],
   },
   {
@@ -616,6 +723,11 @@ export const catalog: readonly Exercise[] = [
       'Tira de la barra hasta la parte alta del pecho',
       'Vuelve controlando hasta estirar los brazos',
     ],
+    setup: [
+      'Engancha la barra larga en la polea alta',
+      'Baja el rodillo hasta que sujete los muslos: evita que te levantes del asiento',
+      PIN,
+    ],
   },
   {
     id: 'jalon-agarre-cerrado-en-polea',
@@ -630,6 +742,11 @@ export const catalog: readonly Exercise[] = [
       'Lleva los codos hacia abajo y atrás hasta el pecho',
       'Sube controlando sin despegar los muslos',
     ],
+    setup: [
+      'Engancha el agarre en V en la polea alta',
+      'Baja el rodillo hasta que sujete los muslos: evita que te levantes del asiento',
+      PIN,
+    ],
   },
   {
     id: 'dominadas-asistidas-en-maquina',
@@ -640,9 +757,14 @@ export const catalog: readonly Exercise[] = [
     equipment: 'machine',
     minLevel: 'beginner',
     cues: [
-      'Ajusta la asistencia y sujeta la barra con agarre prono',
+      'Sujeta la barra con las palmas al frente, más ancho que los hombros',
       'Sube llevando el pecho hacia la barra con los codos abajo',
       'Baja controlando hasta estirar los brazos',
+    ],
+    setup: [
+      'Elige la ayuda con el pasador: aquí más peso significa más fácil',
+      'Sube por los escalones y agarra la barra antes de apoyar las rodillas',
+      'Apoya una rodilla y después la otra; al terminar, vuelve a los escalones',
     ],
   },
   {
@@ -686,6 +808,11 @@ export const catalog: readonly Exercise[] = [
       'Eleva el brazo hasta la altura del hombro',
       'Baja despacio manteniendo tensión constante',
     ],
+    setup: [
+      'Baja la polea al punto más bajo y engancha un asa',
+      'Ponte de lado y toma el asa con la mano lejana: el cable pasa por delante de ti',
+      PIN,
+    ],
   },
   {
     id: 'elevaciones-laterales-en-maquina',
@@ -696,9 +823,14 @@ export const catalog: readonly Exercise[] = [
     equipment: 'machine',
     minLevel: 'beginner',
     cues: [
-      'Ajusta el asiento y apoya los brazos en las almohadillas',
+      'Siéntate derecho, con los hombros lejos de las orejas',
       'Eleva los brazos hacia los lados hasta el hombro',
       'Vuelve controlando sin soltar el peso',
+    ],
+    setup: [
+      'Ajusta el asiento para que los hombros queden a la altura del eje de la máquina',
+      'Apoya la parte de afuera de los brazos contra las almohadillas',
+      PIN,
     ],
   },
   {
@@ -756,6 +888,11 @@ export const catalog: readonly Exercise[] = [
       'Sube el agarre hasta los hombros sin balancearte',
       'Baja despacio sin perder la tensión',
     ],
+    setup: [
+      'Baja la polea al punto más bajo y engancha la barra corta',
+      PIN,
+      'Agárrala con las palmas hacia arriba y da un paso atrás',
+    ],
   },
   {
     id: 'extension-de-triceps-en-polea-con-cuerda',
@@ -770,6 +907,11 @@ export const catalog: readonly Exercise[] = [
       'Estira los brazos separando la cuerda al final',
       'Sube despacio hasta que los antebrazos queden a 90°',
     ],
+    setup: [
+      'Sube la polea por encima de la cabeza y engancha la cuerda',
+      PIN,
+      'Párate a un paso y baja las manos hasta tener los codos a 90°',
+    ],
   },
   {
     id: 'extension-de-triceps-en-polea-con-barra',
@@ -783,6 +925,11 @@ export const catalog: readonly Exercise[] = [
       'Agarra la barra con los codos pegados al torso',
       'Empuja hacia abajo hasta estirar los brazos',
       'Sube controlando sin mover los codos',
+    ],
+    setup: [
+      'Sube la polea por encima de la cabeza y engancha la barra corta',
+      PIN,
+      'Párate a un paso y baja las manos hasta tener los codos a 90°',
     ],
   },
   {
@@ -850,9 +997,14 @@ export const catalog: readonly Exercise[] = [
     equipment: 'machine',
     minLevel: 'beginner',
     cues: [
-      'Ajusta el asiento y agarra las asas junto al pecho',
+      'Agarra las asas junto al pecho y toma aire',
       'Flexiona el torso llevando las costillas hacia la pelvis',
       'Vuelve despacio sin dejar caer la carga',
+    ],
+    setup: [
+      'Ajusta el asiento para que la almohadilla quede a la altura del pecho',
+      'Apoya la cadera contra el respaldo y los pies en el piso',
+      PIN,
     ],
   },
   {
@@ -868,6 +1020,11 @@ export const catalog: readonly Exercise[] = [
       'Flexiona el torso llevando los codos hacia las rodillas',
       'Sube despacio sin tirar con los brazos',
     ],
+    setup: [
+      'Sube la polea al punto más alto y engancha la cuerda',
+      PIN,
+      'Arrodíllate a un paso, de frente a la máquina, con la cuerda junto a la cabeza',
+    ],
   },
   {
     id: 'lenador-en-polea',
@@ -881,6 +1038,11 @@ export const catalog: readonly Exercise[] = [
       'Sujeta la polea alta con ambas manos y los pies firmes',
       'Baja en diagonal rotando el torso con los brazos estirados',
       'Vuelve despacio controlando la rotación',
+    ],
+    setup: [
+      'Sube la polea por encima de los hombros y engancha un asa',
+      PIN,
+      'Ponte de lado, a un paso, y toma el asa con las dos manos',
     ],
   },
   {
@@ -951,6 +1113,11 @@ export const catalog: readonly Exercise[] = [
       'Siéntate de frente al respaldo con el pecho apoyado',
       'Abre los brazos hacia atrás con los codos apenas flexionados',
       'Vuelve despacio sin dejar que las placas se toquen',
+    ],
+    setup: [
+      'Siéntate mirando al respaldo, con las asas a la altura de los hombros',
+      'Mueve los brazos de la máquina para empezar con las manos al frente',
+      PIN,
     ],
   },
 ]

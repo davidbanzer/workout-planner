@@ -47,6 +47,11 @@ describe('catalog', () => {
         expect(c.length, `${id}: cue largo (${c.length}): ${c}`).toBeLessThanOrEqual(70)
       }
     })
+    it('explica cómo preparar la máquina o la polea, y solo eso', () => {
+      const needs = ex.equipment === 'machine' || ex.equipment === 'cable'
+      expect(ex.setup ?? []).toHaveLength(needs ? 3 : 0)
+      for (const step of ex.setup ?? []) expect(step.length, step).toBeLessThanOrEqual(90)
+    })
     it('has valid muscles', () => {
       expect(ex.primaryMuscles.length, `${id}: sin primarios`).toBeGreaterThan(0)
       for (const m of ex.primaryMuscles) {

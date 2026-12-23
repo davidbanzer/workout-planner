@@ -144,9 +144,13 @@ Mobile first: diseño base para 360–430 px, barra inferior con 4 tabs (Inicio 
 
 Decisión: **ilustraciones propias en SVG**, sin fotos ni dataset externo (sin licencias ni descargas, funcionan offline y siguen la paleta de la app).
 
-- `domain/skeleton.ts`: figura de perfil o de frente armada con cinemática directa e inversa. Manos y pies apoyados quedan fijos mientras el resto se mueve.
-- `data/motions.ts`: ~45 posturas (dos poses cada una, equipo y mobiliario) y la postura de cada ejercicio del catálogo. Test: todo ejercicio tiene animación y ninguna pose sale del cuadro ni atraviesa el piso.
-- `components/animation/`: `ExerciseAnimation` (tiempo, pausa y recorrido), `Figure` (cuerpo) y `ToolShape` (equipo). Anima solo lo que está en pantalla; resalta en verde los segmentos que trabajan; con `prefers-reduced-motion` muestra las dos poses quietas.
+- `domain/skeleton.ts`: esqueleto en 3D armado con cinemática directa e inversa. Manos y pies apoyados quedan fijos mientras el resto se mueve.
+- `domain/body.ts`: le da volumen al esqueleto y dice qué partes se encienden según los músculos del ejercicio.
+- `domain/scene.ts`: cámara, orden de pintado (qué tapa a qué) y encuadre. Todo termina en `<path>`: sin WebGL ni librerías.
+- `data/equipment.ts`: piezas de gimnasio (bancos, torres de polea, pesas). Lo naranja es donde se agarra o se apoya la persona.
+- `data/motions.ts`: por ejercicio, la pose de inicio, la final, la máquina y el ángulo de cámara desde el que mejor se entiende. Tests: todo ejercicio tiene animación, nada atraviesa el piso y lo que está apoyado llega a su punto.
+- `components/animation/`: `ExerciseAnimation` (tiempo, pausa, giro y recorrido) y `Scene` (dibujo). Anima solo lo que está en pantalla; con `prefers-reduced-motion` muestra las dos poses quietas.
+- Los ejercicios de máquina y polea llevan además `setup` en el catálogo: tres pasos para prepararla antes de empezar.
 
 ## 9. Deploy en Cloudflare
 

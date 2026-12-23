@@ -8,7 +8,7 @@ Tu rutina de gimnasio semanal, armada para ti en seis preguntas. Si la máquina 
   <img src="docs/screenshots/inicio.png" alt="Inicio: hoy toca Empuje, con los músculos que trabaja" width="200" />
   <img src="docs/screenshots/semana.png" alt="Tu semana: grilla del mes y los cinco días del plan" width="200" />
   <img src="docs/screenshots/dia.png" alt="Día de pierna: ejercicios con animación, series y descanso" width="200" />
-  <img src="docs/screenshots/ejercicio.png" alt="Ficha del hip thrust con barra: animación y mapa muscular" width="200" />
+  <img src="docs/screenshots/ejercicio.png" alt="Ficha de la prensa de piernas: animación en 3D que se puede girar y guía para preparar la máquina" width="200" />
 </p>
 
 ## Qué hace
@@ -17,7 +17,7 @@ Tu rutina de gimnasio semanal, armada para ti en seis preguntas. Si la máquina 
 - **La repite durante el mes:** un ciclo de 4 semanas con una grilla que marca los días hechos y te dice cuál te toca hoy.
 - **Te acompaña en el gimnasio:** marcas cada serie, corre el temporizador de descanso y al terminar queda en tu historial.
 - **Máquina ocupada:** con un toque ves alternativas que trabajan los mismos músculos con el mismo patrón de movimiento. Puedes cambiarla solo por hoy o dejarla en tu rutina.
-- **Catálogo de 68 ejercicios** con buscador y filtros. Cada uno tiene una animación propia en SVG que resalta las partes que trabajan, y un mapa de los músculos principales y secundarios.
+- **Catálogo de 68 ejercicios** con buscador y filtros. Cada uno tiene una animación propia en 3D (SVG, sin librerías) que puedes girar: en verde lo que trabaja, en naranja dónde agarras o te apoyas. Los de máquina y polea explican cómo prepararla, y todos muestran un mapa de los músculos principales y secundarios.
 - **Funciona sin conexión** y se puede instalar como app (PWA). Te avisa cuando hay una versión nueva, sin recargar a mitad de un entrenamiento.
 - **Tema oscuro, claro o el del sistema**, con contraste AA en los dos.
 - **Sin cuentas:** tus datos quedan solo en tu dispositivo.

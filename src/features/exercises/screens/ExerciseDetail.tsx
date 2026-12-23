@@ -23,7 +23,7 @@ export function ExerciseDetail({ exercise: e }: { exercise: Exercise }) {
           key={e.id}
           exercise={e}
           detailed
-          className="max-h-[42dvh] min-h-52 self-start rounded-3xl bg-card md:max-h-96"
+          className="max-h-[42dvh] min-h-52 rounded-3xl bg-card md:max-h-[min(24rem,80dvh)]"
         />
 
         <div>
@@ -31,12 +31,30 @@ export function ExerciseDetail({ exercise: e }: { exercise: Exercise }) {
             <Fact term="Equipo">{equipmentLabel[e.equipment]}</Fact>
             <Fact term="Movimiento">{patternLabel[e.pattern]}</Fact>
             <Fact term="Nivel">
-              <span className="inline-flex items-center gap-1.5">
+              <span className="inline-flex flex-wrap items-center justify-center gap-x-1.5">
                 <LevelMeter level={e.minLevel} />
                 {levelLabel[e.minLevel]}
               </span>
             </Fact>
           </dl>
+          {e.setup && (
+            <section className="mt-8 rounded-3xl bg-card p-5" aria-labelledby="setup">
+              <h2 id="setup" className="text-2xl font-display">
+                {e.equipment === 'cable' ? 'Prepara la polea' : 'Prepara la máquina'}
+              </h2>
+              <ul className="mt-3 space-y-3">
+                {e.setup.map((step) => (
+                  <li key={step} className="flex gap-3 leading-snug">
+                    <span
+                      className="mt-1.5 size-2 shrink-0 rounded-full bg-highlight"
+                      aria-hidden
+                    />
+                    {step}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           <section className="mt-8" aria-labelledby="how">
             <h2 id="how" className="text-3xl font-display">
               Cómo hacerlo

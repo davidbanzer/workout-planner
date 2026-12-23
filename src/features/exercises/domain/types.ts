@@ -67,4 +67,6 @@ export interface Exercise {
   minLevel: Level
   /** Pasos de ejecución, en orden */
   cues: string[]
+  /** Cómo preparar la máquina o la polea antes de empezar; solo para esos equipos */
+  setup?: string[]
 }
